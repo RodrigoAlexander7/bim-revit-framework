@@ -1,24 +1,24 @@
-# Guion de Demo en Vivo (4 Minutos)
+# Guion de Demo en Vivo — Full Day (4 Minutos)
 
-Secuencia recomendada para la sustentación final, priorizando demostración en vivo sobre diapositivas extensas.
+Secuencia recomendada para la sustentación final del **sábado 28 de noviembre** en JAKU Emprende UNSA, combinando el impacto en vivo del **conector 1-clic en Revit** con la seguridad del **fallback web**.
 
 ## Secuencia
 
-| Tiempo | Bloque | Acción en Vivo | Resultado Esperado |
+| Tiempo | Bloque | Acción en Vivo en KipuBIM 5D | Resultado Demostrable |
 | :--- | :--- | :--- | :--- |
-| **0:00 – 0:30** | **1. Disparo inicial** | Abrir modelo real en Revit + plano `DXF` de AutoCAD y pulsar **"Auditar y Presupuestar"** en el plugin. | El presupuesto estructurado aparece en segundos en la Web App. |
-| **0:30 – 1:30** | **2. Golpe de auditoría** | Revisar las alertas rojas detectadas y hacer clic en una alerta desde la Web App. | Se muestran: 1 losa duplicada, 1 discrepancia CAD vs. Revit y 4 *partidas fantasma* (encofrados/tarrajeos). Revit enfoca y pinta en rojo el elemento en 3D. |
-| **1:30 – 2:30** | **3. "Git de Presupuestos"** | En Revit, eliminar una ventana, extender un muro y pulsar **"Sync v2"**. | La Web App muestra el diff exacto en Soles y el informe ejecutivo generado por IA con cada `ElementId` afectado. |
-| **2:30 – 3:30** | **4. Ingeniería de Valor + Contraste** | Solicitar al optimizador una reducción del 8% en el presupuesto y mostrar la tabla de contraste. | Se presentan 3 escenarios con KPIs (costo, merma, plazo) y se valida la coincidencia del motor contra un metrado manual de control (S10/Excel). |
+| **0:00 – 0:35** | **1. Disparo 1-clic (`v1`)** | Con el modelo real abierto en Revit, pulsar **"Sincronizar con KipuBIM"** (y cargar el plano `DXF` + `Excel` preliminar en la Web App). | En segundos el presupuesto auditado aparece en la Web App sin exportar `IFC` manualmente. |
+| **0:35 – 1:35** | **2. Auditoría BIM + IA + Resaltado 3D** | Revisar las 3 alertas críticas y hacer clic en una alerta desde la Web App. Mostrar una clasificación con baja confianza. | Se evidencian **duplicidad**, **desfase 2D/3D** y **Partidas Fantasma** (encofrado/tarrajeo). **Revit enfoca y pinta en rojo el elemento en 3D** vía WebSocket; cada ítem exhibe `% de confianza`, cita normativa y aprobación del ingeniero. |
+| **1:35 – 2:35** | **3. Budget Diff en vivo (`v1 → v2`)** | En Revit, extender un muro / modificar un vano delante del jurado y pulsar **"Sync v2"**. | La Web App calcula el delta exacto en Soles (motor determinista) y muestra el informe ejecutivo de IA con cada `ElementId` afectado. |
+| **2:35 – 3:35** | **4. Escenarios + Contraste S10/Excel** | Simular escenarios (sensibilidad de insumos y alternativas en costo, merma y plazo) y abrir la tabla de contraste. | Se muestra el ahorro estimado frente a adendas en obra y la coincidencia exacta contra el presupuesto manual de control (`Excel / S10`), con supuestos y fuentes explícitas. |
 
-> **Nota:** Los últimos 30 segundos quedan de margen para cierre y transición a preguntas del jurado.
+> **Margen (3:35 – 4:00):** Cierre ejecutivo y transición a preguntas del jurado.
+> **Plan B (Fallback sin estrés):** si hubiera cualquier inconveniente con Revit o el proyector, toda la demo corre igual cargando `v1.json`/`v2.json` + `DXF` + `Excel` directo en la Web App y usando el visor web 3D.
 
-## Insumos Requeridos para la Demo
+## Insumos Requeridos para la Demo (Caso de Prueba)
 
-- **Modelo Revit (`v1`)** con errores sembrados:
-  - Elemento duplicado (ej. losa o muro superpuesto).
-  - Familia genérica mal nombrada para validar clasificación semántica.
-  - Elementos sin partidas dependientes modeladas (disparador de *partidas fantasma*).
-- **Plano CAD (`DXF`)** con desfase controlado de área/medida respecto al modelo 3D.
-- **Presupuesto de control (S10/Excel)** para la tabla de contraste técnico.
-- **Cambio ensayado (`v1 → v2`):** eliminación de ventana + extensión de muro.
+- **Edificación multifamiliar/comercial mediana (`v1` y `v2`):**
+  - Modelo Revit `v1` (y respaldo JSON/`IFC`) con errores sembrados: 1 elemento duplicado, 1 familia mal nombrada y elementos sin partidas dependientes en el Excel.
+  - Cambio ensayado en vivo (`v1 → v2`): extensión de muro + modificación de vano (más respaldo `v2.json`).
+- **Plano `DXF`** con capas estándar (`MUROS`, `COLUMNAS`, `LOSAS`) y un desfase controlado respecto al modelo 3D.
+- **Presupuesto preliminar `Excel`** con omisiones controladas.
+- **Base `apus_arequipa.json` (30–40 partidas reales)** + **presupuesto manual de control (`Excel / S10`)**.
