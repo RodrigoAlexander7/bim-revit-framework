@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paquete de carga automática de AutoCAD (Autoloader). Se instala como
+  %AppData%\Autodesk\ApplicationPlugins\KipuBIM.bundle\ (ver plugins/scripts/install-autocad.ps1).
+  R25.0 = AutoCAD 2025, R25.1 = AutoCAD 2026.
+-->
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application"
+                    Name="KipuBIM 5D" Description="Planos 2D a KipuBIM: revisión de capas y sincronización de 1 clic"
+                    AppVersion="1.0.0" Author="KipuBIM 5D" ProductCode="{8A4D1C2E-7B3F-4E9A-B5C6-2D1F0E9A7C31}"
+                    UpgradeCode="{3F7B9E2A-1C4D-4A8B-9E6F-5D2C1B0A8E47}">
+  <CompanyDetails Name="KipuBIM 5D" />
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
+    <ComponentEntry AppName="KipuBIM" ModuleName="./Contents/KipuBim.AutoCAD.dll" LoadOnAutoCADStartup="True">
+      <Commands GroupName="KIPUBIM">
+        <Command Global="KIPUSYNC" Local="KIPUSYNC" />
+        <Command Global="KIPUREVISAR" Local="KIPUREVISAR" />
+        <Command Global="KIPUPROYECTO" Local="KIPUPROYECTO" />
+        <Command Global="KIPURESALTAR" Local="KIPURESALTAR" />
+        <Command Global="KIPUWEB" Local="KIPUWEB" />
+        <Command Global="KIPUCONFIG" Local="KIPUCONFIG" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+</ApplicationPackage>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plugin de Revit 2025/2026 (.NET 8). La API de Revit se referencia desde NuGet solo para
+    compilar (ExcludeAssets=runtime): en tiempo de ejecución la provee Revit.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>KipuBim.Revit</RootNamespace>
+    <AssemblyName>KipuBim.Revit</AssemblyName>
+    <RevitVersion>2025</RevitVersion>
+    <!-- Revit llama al código por reflexión; algunas reglas de análisis no aplican. -->
+    <NoWarn>$(NoWarn);CA1515;CA1031;CA1812</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KipuBim.Connector/KipuBim.Connector.csproj" />
+    <ProjectReference Include="../KipuBim.Ui/KipuBim.Ui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="KipuBim.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

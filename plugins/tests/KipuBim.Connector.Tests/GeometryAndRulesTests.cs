@@ -65,6 +65,19 @@ public class GeometryAndRulesTests
         Assert.Equal(contract, Categories.ToContract(builtIn));
 
     [Theory]
+    [InlineData("DXF-8C", true, 0x8C)]
+    [InlineData("DXF-1A2B", true, 0x1A2B)]
+    [InlineData("8492", false, 0)]      // id de Revit: no es del plano
+    [InlineData("DXF-EXTRA-01", false, 0)]
+    [InlineData("DXF-", false, 0)]
+    public void Ids_del_plano_a_handle_del_dwg(string id, bool ok, long handle)
+    {
+        Assert.Equal(ok, CadIds.TryParseHandle(id, out var h));
+        Assert.Equal(handle, h);
+        if (ok) Assert.Equal(id, CadIds.FromHandle(h));
+    }
+
+    [Theory]
     [InlineData("edificio-arequipa-01", true)]
     [InlineData("Edificio Arequipa", false)]
     [InlineData("a", false)]

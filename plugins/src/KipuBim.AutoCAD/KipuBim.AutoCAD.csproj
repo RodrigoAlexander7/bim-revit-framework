@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plugin de AutoCAD 2025/2026 (.NET 8). La API se referencia desde NuGet solo para compilar
+    (ExcludeAssets=runtime): en tiempo de ejecución la provee AutoCAD.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>KipuBim.AutoCAD</RootNamespace>
+    <AssemblyName>KipuBim.AutoCAD</AssemblyName>
+    <NoWarn>$(NoWarn);CA1515;CA1031;CA1812;CA1822</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KipuBim.Connector/KipuBim.Connector.csproj" />
+    <ProjectReference Include="../KipuBim.Ui/KipuBim.Ui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="PackageContents.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
