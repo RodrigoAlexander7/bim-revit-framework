@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Permite correr las pruebas con un runtime más nuevo (ej. .NET 10) si no está .NET 8. -->
+    <RollForward>Major</RollForward>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA1861</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/KipuBim.Connector/KipuBim.Connector.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Payload real del caso de prueba, para verificar que el contrato es idéntico al del backend. -->
+    <None Include="../../../backend/samples/v1.json" Link="samples/v1.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
