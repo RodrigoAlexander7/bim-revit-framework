@@ -1,5 +1,6 @@
-from kipubim.classifier import normalize, normalize_unit
-from kipubim.evaluation import DEFAULT_LABELED, evaluate_classifier, load_labeled
+from kipubim.domain.classifier import normalize, normalize_unit
+from kipubim.domain.evaluation import evaluate_classifier
+from kipubim.infrastructure.labeled_file import DEFAULT_LABELED, load_labeled
 
 
 def test_normalize_expands_peruvian_abbreviations():

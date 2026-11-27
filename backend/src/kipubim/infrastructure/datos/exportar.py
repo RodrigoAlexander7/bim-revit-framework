@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import ast
 
-from ..formulas import evaluate
-from ..models import APU
+from ...domain.formulas import evaluate
+from ...domain.models import APU
 from . import formato as F
 
 _LABEL_DE_BASE = {v: k for k, v in F.BASES.items()}

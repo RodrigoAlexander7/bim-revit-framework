@@ -25,7 +25,7 @@ from typing import BinaryIO
 
 from openpyxl import load_workbook
 
-from ..models import (
+from ...domain.models import (
     APU,
     AppliesTo,
     APUComponents,
@@ -219,7 +219,7 @@ def escribir(datos: TeamData, salida: Path) -> list[Path]:
 def main() -> int:
     p = argparse.ArgumentParser(description="Convierte el libro del equipo al contrato JSON.")
     p.add_argument("archivo", type=Path)
-    p.add_argument("--salida", type=Path, default=Path(__file__).resolve().parents[3] / "data")
+    p.add_argument("--salida", type=Path, default=Path(__file__).resolve().parents[4] / "data")
     args = p.parse_args()
     try:
         datos, reporte = convertir(args.archivo)

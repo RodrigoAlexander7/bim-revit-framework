@@ -5,12 +5,12 @@ from decimal import Decimal
 
 import pytest
 
-from kipubim.datos import formato as F
-from kipubim.datos.convertir import DatosInvalidos, convertir
-from kipubim.datos.exportar import base_y_factor, filas_catalogo
-from kipubim.datos.plantilla import escribir_filas, libro_vacio
-from kipubim.datos.validar import validar
-from kipubim.formulas import evaluate
+from kipubim.domain.formulas import evaluate
+from kipubim.infrastructure.datos import formato as F
+from kipubim.infrastructure.datos.convertir import DatosInvalidos, convertir
+from kipubim.infrastructure.datos.exportar import base_y_factor, filas_catalogo
+from kipubim.infrastructure.datos.plantilla import escribir_filas, libro_vacio
+from kipubim.infrastructure.datos.validar import validar
 
 PROBE = {"length_m": 2.0, "height_m": 3.0, "thickness_m": 0.2, "width_m": 0.4,
          "area_m2": 5.0, "lateral_area_m2": 7.0, "volume_m3": 11.0}

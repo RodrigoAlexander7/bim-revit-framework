@@ -7,7 +7,7 @@ errores sembrados). Ver docs/equipo/README.md.
 
 from pathlib import Path
 
-# backend/src/kipubim/datos/__init__.py → raíz del repositorio
-REPO = Path(__file__).resolve().parents[4]
+# backend/src/kipubim/infrastructure/datos/__init__.py → raíz del repositorio
+REPO = Path(__file__).resolve().parents[5]
 PLANTILLAS = REPO / "datos" / "plantillas"
 ENTREGAS = REPO / "datos" / "entregas"

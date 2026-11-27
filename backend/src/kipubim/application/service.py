@@ -7,19 +7,17 @@ determinista; si se reinicia el servidor, nada se pierde.
 
 from __future__ import annotations
 
-import io
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from .audit import Auditor
-from .catalog import Catalog
-from .classifier import PartidaClassifier
-from .diff import audit_summary, budget_diff, contrast_table
-from .engine import CostEngine
-from .exam import ExamResult, run_exam
-from .excel import CONTROL_SHEET, PRELIMINARY_SHEET, classify_budget
-from .models import (
+from ..domain.audit import Auditor
+from ..domain.catalog import Catalog
+from ..domain.classifier import PartidaClassifier
+from ..domain.diff import audit_summary, budget_diff, contrast_table
+from ..domain.engine import CostEngine
+from ..domain.exam import ExamResult, run_exam
+from ..domain.models import (
     AuditResponse,
     BudgetDiff,
     Classification,
@@ -34,8 +32,9 @@ from .models import (
     SyncPayload,
     TeamData,
 )
-from .scenarios import evaluate, no_bim_estimate
-from .store import ProjectStore
+from ..domain.preliminary import CONTROL_SHEET, PRELIMINARY_SHEET, classify_rows
+from ..domain.scenarios import evaluate, no_bim_estimate
+from .ports import BudgetReader, ProjectRepository
 
 
 class NotFound(KeyError):
@@ -47,7 +46,7 @@ class Conflict(ValueError):
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 @dataclass
@@ -96,15 +95,19 @@ class ProjectState:
 
 
 class KipuService:
+    """Fachada de casos de uso. Recibe sus dependencias por constructor (inyección)."""
+
     def __init__(
         self,
         catalog: Catalog,
+        budget_reader: BudgetReader,
         classifier: PartidaClassifier | None = None,
-        store: ProjectStore | None = None,
+        store: ProjectRepository | None = None,
         team: TeamData | None = None,
     ):
         self.store = store
         self.team = team
+        self.budget_reader = budget_reader
         self.projects: dict[str, ProjectState] = {}
         self._set_catalog(catalog, classifier)
         if store:
@@ -127,6 +130,31 @@ class KipuService:
         for state in self.projects.values():
             self._recompute(state)
 
+    def apply_team_data(self, team: TeamData, catalog: Catalog | None, workbook: bytes,
+                        project_id: str | None = None) -> dict:
+        """Caso de uso «cargar el libro del equipo» (ya validado y convertido).
+
+        Reemplaza el catálogo (si trae partidas), guarda escenarios, KPIs y errores
+        sembrados y, si se indica un proyecto, carga sus presupuestos de control y
+        preliminar desde las pestañas del mismo libro.
+        """
+        loaded = {"apus": len(team.catalog), "scenarios": len(team.scenarios),
+                  "labeled_descriptions": len(team.labeled_descriptions),
+                  "seeded_errors": len(team.seeded_errors)}
+        team = team.model_copy(update={"catalog": []})
+        if catalog is not None:
+            self.replace_catalog(catalog, team)
+        else:
+            self.team = team
+        if project_id:
+            n_control = n_prelim = 0
+            if self.has_budget_rows(workbook, CONTROL_SHEET):
+                n_control = len(self.load_control(project_id, workbook))
+            if self.has_budget_rows(workbook, PRELIMINARY_SHEET):
+                n_prelim = len(self.load_preliminary(project_id, workbook))
+            loaded |= {"control_lines": n_control, "preliminary_lines": n_prelim}
+        return loaded
+
     def _recompute(self, state: ProjectState) -> None:
         state.budgets = {v: self.engine.build_budget(state.versions[v]) for v in state.order}
         if state.preliminary_xlsx:
@@ -136,7 +164,10 @@ class KipuService:
             state.control = self._classify(state.control_xlsx, CONTROL_SHEET)
 
     def _classify(self, data: bytes, sheet: str) -> list[PreliminaryLine]:
-        return classify_budget(io.BytesIO(data), self.classifier, sheet)
+        return classify_rows(self.budget_reader.read(data, sheet), self.classifier)
+
+    def has_budget_rows(self, data: bytes, sheet: str) -> bool:
+        return bool(self.budget_reader.read(data, sheet))
 
     # -- persistencia -------------------------------------------------------- #
 

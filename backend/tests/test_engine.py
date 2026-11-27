@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from kipubim.engine import CostEngine
-from kipubim.formulas import FormulaError, MissingVariable, evaluate
-from kipubim.models import Element, Geometry, SyncPayload
+from kipubim.domain.engine import CostEngine
+from kipubim.domain.formulas import FormulaError, MissingVariable, evaluate
+from kipubim.domain.models import Element, Geometry, SyncPayload
 
 
 def test_formula_evaluator_is_restricted():

@@ -33,25 +33,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from .ai.client import GeminiClient
-from .ai.narrative import AIText, Narrator, SecondOpinion
-from .catalog import CatalogError, load_catalog
-from .datos.convertir import DatosInvalidos, convertir
-from .dxf import read_dxf
-from .evaluation import LabeledExample, evaluate_classifier, load_labeled
-from .excel import ExcelFormatError
-from .models import (
-    APU,
-    ProjectCreate,
-    ProjectSummary,
-    Scenario,
-    SyncPayload,
-    TeamData,
-)
-from .scenarios import ScenarioError
-from .service import Conflict, KipuService, NotFound
-from .settings import Settings, get_settings
-from .store import ProjectStore, StoreError
+from ..application.narrative import AIText, Narrator, SecondOpinion
+from ..application.service import Conflict, KipuService, NotFound
+from ..domain.catalog import CatalogError, build_catalog
+from ..domain.evaluation import LabeledExample, evaluate_classifier
+from ..domain.models import APU, ProjectCreate, ProjectSummary, Scenario, SyncPayload
+from ..domain.scenarios import ScenarioError
+from ..infrastructure.catalog_file import load_catalog
+from ..infrastructure.datos.convertir import DatosInvalidos, convertir
+from ..infrastructure.dxf import read_dxf
+from ..infrastructure.excel import ExcelBudgetReader, ExcelFormatError
+from ..infrastructure.gemini import GeminiClient
+from ..infrastructure.labeled_file import DEFAULT_LABELED, load_labeled
+from ..infrastructure.settings import Settings, get_settings
+from ..infrastructure.store import FileProjectRepository, FileTeamRepository, StoreError
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
@@ -112,23 +107,23 @@ class ScenarioBody(BaseModel):
 # --------------------------------------------------------------------------- #
 
 
-def build_service(settings: Settings) -> KipuService:
-    store = ProjectStore(settings.data_dir)
-    team = None
-    catalog_path = settings.catalog_path
-    if store.team_catalog_path():
-        catalog_path = store.team_catalog_path()
-        if raw := store.team_data_json():
-            team = TeamData.model_validate_json(raw)
-    return KipuService(load_catalog(catalog_path), store=store, team=team)
+def build_service(settings: Settings, team_repo: FileTeamRepository) -> KipuService:
+    """Raíz de composición: crea los adaptadores y los inyecta en el caso de uso."""
+    catalog_path = team_repo.catalog_path() or settings.catalog_path
+    return KipuService(
+        load_catalog(catalog_path),
+        budget_reader=ExcelBudgetReader(),
+        store=FileProjectRepository(settings.data_dir),
+        team=team_repo.team(),
+    )
 
 
-def build_narrator(settings: Settings, store: ProjectStore | None) -> Narrator:
+def build_narrator(settings: Settings) -> Narrator:
     if not settings.ai_enabled:
-        return Narrator(None)
+        return Narrator(None)  # objeto nulo: el sistema funciona igual, con plantillas
     return Narrator(GeminiClient(
         settings.gemini_api_key, settings.gemini_model, base_url=settings.gemini_base_url,
-        timeout_s=settings.gemini_timeout_s, cache_dir=store.ai_cache_dir if store else None))
+        timeout_s=settings.gemini_timeout_s, cache_dir=Path(settings.data_dir) / "ai_cache"))
 
 
 async def _read(file: UploadFile) -> bytes:
@@ -143,7 +138,8 @@ async def _read(file: UploadFile) -> bytes:
 # --------------------------------------------------------------------------- #
 
 
-def create_app(service: KipuService, narrator: Narrator, settings: Settings) -> FastAPI:
+def create_app(service: KipuService, narrator: Narrator, settings: Settings,
+               team_repo: FileTeamRepository) -> FastAPI:
     app = FastAPI(title="KipuBIM 5D", version="1.0.0",
                   description="Auditoría presupuestal BIM 5D con motor determinista.")
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"],
@@ -195,31 +191,12 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings) -> 
     async def upload_team_data(file: UploadFile = File(...), project_id: str | None = None):
         data = await _read(file)
         team, report = convertir(io.BytesIO(data), file.filename)
-        store = service.store
-        loaded: dict = {"apus": len(team.catalog), "scenarios": len(team.scenarios),
-                        "labeled_descriptions": len(team.labeled_descriptions),
-                        "seeded_errors": len(team.seeded_errors)}
+        catalog = None
         if team.catalog:
-            catalog_json = '{"apus": [' + ",".join(
-                a.model_dump_json(exclude_none=True) for a in team.catalog) + "]}"
-            team_json = team.model_dump_json(exclude={"catalog"})
-            if store:
-                store.save_team(data, catalog_json, team_json)
-                new_catalog = load_catalog(store.team_catalog_path())
-            else:
-                tmp = Path(settings.data_dir) / "team_catalog.json"
-                tmp.parent.mkdir(parents=True, exist_ok=True)
-                tmp.write_text(catalog_json, "utf-8")
-                new_catalog = load_catalog(tmp)
-            service.replace_catalog(new_catalog, team.model_copy(update={"catalog": []}))
+            path = team_repo.save(data, team.catalog, team)
+            catalog = build_catalog(team.catalog, str(path))
+        loaded = service.apply_team_data(team, catalog, data, project_id)
         if project_id:
-            control = service._classify(data, "Presupuesto control")
-            prelim = service._classify(data, "Presupuesto preliminar")
-            if control:
-                service.load_control(project_id, data)
-            if prelim:
-                service.load_preliminary(project_id, data)
-            loaded |= {"control_lines": len(control), "preliminary_lines": len(prelim)}
             await hub.broadcast(project_id, {"action": "project_updated"}, only={"web"})
         return {"report": report.como_dict(), "loaded": loaded}
 
@@ -238,7 +215,6 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings) -> 
                         for d in team.labeled_descriptions]
             result = evaluate_classifier(service.catalog, examples)
             return {"dataset": "equipo", **result}
-        from .evaluation import DEFAULT_LABELED
         result = evaluate_classifier(service.catalog, load_labeled(DEFAULT_LABELED)) \
             if service.catalog.source_file.endswith("sample.json") else None
         return {"dataset": "ejemplo", "warning": "Set de ejemplo: la cifra no vale para el "
@@ -442,5 +418,6 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings) -> 
 
 
 _settings = get_settings()
-service = build_service(_settings)
-app = create_app(service, build_narrator(_settings, service.store), _settings)
+_team_repo = FileTeamRepository(_settings.data_dir)
+service = build_service(_settings, _team_repo)
+app = create_app(service, build_narrator(_settings), _settings, _team_repo)

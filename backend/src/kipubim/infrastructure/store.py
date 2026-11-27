@@ -22,10 +22,10 @@ import os
 import re
 import shutil
 import tempfile
-from dataclasses import dataclass, field
 from pathlib import Path
 
-from .models import PROJECT_ID_PATTERN, SyncPayload
+from ..application.ports import StoredProject
+from ..domain.models import APU, PROJECT_ID_PATTERN, SyncPayload, TeamData
 
 _SAFE = re.compile(PROJECT_ID_PATTERN)
 _SAFE_VERSION = re.compile(r"^[A-Za-z0-9._-]{1,40}$")
@@ -47,21 +47,11 @@ def _atomic_write(path: Path, data: bytes) -> None:
         raise
 
 
-@dataclass
-class StoredProject:
-    project_id: str
-    meta: dict
-    versions: dict[str, SyncPayload] = field(default_factory=dict)
-    cad: SyncPayload | None = None
-    preliminary_xlsx: bytes | None = None
-    control_xlsx: bytes | None = None
+class FileProjectRepository:
+    """Implementa ``application.ports.ProjectRepository`` sobre archivos JSON/xlsx."""
 
-
-class ProjectStore:
     def __init__(self, root: Path):
-        self.root = Path(root)
-        self.projects_dir = self.root / "projects"
-        self.team_dir = self.root / "team"
+        self.projects_dir = Path(root) / "projects"
 
     # -- rutas -------------------------------------------------------------- #
 
@@ -116,23 +106,27 @@ class ProjectStore:
                 setattr(sp, f"{kind}_xlsx", path.read_bytes())
         return sp
 
-    # -- datos del equipo --------------------------------------------------- #
+class FileTeamRepository:
+    """Último libro del equipo cargado y lo que se obtuvo de él (catálogo, escenarios…)."""
 
-    def save_team(self, workbook: bytes, catalog_json: str, team_json: str) -> None:
-        _atomic_write(self.team_dir / "libro.xlsx", workbook)
-        _atomic_write(self.team_dir / "catalog.json", catalog_json.encode("utf-8"))
-        _atomic_write(self.team_dir / "team_data.json", team_json.encode("utf-8"))
+    def __init__(self, root: Path):
+        self.dir = Path(root) / "team"
 
-    def team_catalog_path(self) -> Path | None:
-        p = self.team_dir / "catalog.json"
+    def save(self, workbook: bytes, catalog: list[APU], team: TeamData) -> Path:
+        catalog_json = json.dumps(
+            {"_origen": f"Convertido desde {team.source_file} (libro del equipo).",
+             "apus": [a.model_dump(mode="json", exclude_none=True) for a in catalog]},
+            ensure_ascii=False, indent=2)
+        _atomic_write(self.dir / "libro.xlsx", workbook)
+        _atomic_write(self.dir / "catalog.json", catalog_json.encode("utf-8"))
+        _atomic_write(self.dir / "team_data.json",
+                      team.model_dump_json(indent=2, exclude={"catalog"}).encode("utf-8"))
+        return self.dir / "catalog.json"
+
+    def catalog_path(self) -> Path | None:
+        p = self.dir / "catalog.json"
         return p if p.exists() else None
 
-    def team_data_json(self) -> str | None:
-        p = self.team_dir / "team_data.json"
-        return p.read_text("utf-8") if p.exists() else None
-
-    # -- caché de IA -------------------------------------------------------- #
-
-    @property
-    def ai_cache_dir(self) -> Path:
-        return self.root / "ai_cache"
+    def team(self) -> TeamData | None:
+        p = self.dir / "team_data.json"
+        return TeamData.model_validate_json(p.read_text("utf-8")) if p.exists() else None

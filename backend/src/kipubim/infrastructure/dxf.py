@@ -17,11 +17,10 @@ from __future__ import annotations
 
 import io
 import math
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .models import Element, Geometry, SyncPayload
+from ..domain.models import Element, Geometry, SyncPayload
 
 LAYER_CATEGORY = {"MUROS": "Walls", "COLUMNAS": "Structural Columns", "LOSAS": "Floors"}
 # $INSUNITS → metros por unidad de dibujo.
@@ -260,21 +259,3 @@ def _element(layer: str, handle: str, pts: list[Pt], level: str, z: float, heigh
     )
 
 
-def main(argv: list[str] | None = None) -> int:
-    import argparse
-
-    p = argparse.ArgumentParser(description="Revisa un plano DXF con las reglas del equipo.")
-    p.add_argument("archivos", nargs="+", type=Path)
-    p.add_argument("--nivel", default="Nivel 1")
-    p.add_argument("--altura", type=float, default=2.8, help="altura de entrepiso (m)")
-    args = p.parse_args(argv)
-    ok = True
-    for path in args.archivos:
-        _, rep = read_dxf(path, project_id="revision", level=args.nivel, height_m=args.altura)
-        rep.print()
-        ok &= rep.ok
-    return 0 if ok else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())

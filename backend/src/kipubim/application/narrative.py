@@ -10,9 +10,9 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..catalog import Catalog
-from ..models import AuditResponse, BudgetDiff, PreliminaryLine
-from .client import AIError, TextGenerator
+from ..domain.catalog import Catalog
+from ..domain.models import AuditResponse, BudgetDiff, PreliminaryLine
+from .ports import AIError, TextGenerator
 
 ALERT_LABELS = {
     "duplicate_element": "elemento duplicado en el modelo",

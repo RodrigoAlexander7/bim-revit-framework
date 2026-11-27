@@ -9,9 +9,9 @@ os.environ["KIPUBIM_WEB_DIST"] = tempfile.mkdtemp(prefix="kipubim-web-")
 
 import pytest  # noqa: E402
 
-from kipubim.catalog import load_catalog  # noqa: E402
-from kipubim.classifier import PartidaClassifier  # noqa: E402
-from kipubim.models import SyncPayload  # noqa: E402
+from kipubim.domain.classifier import PartidaClassifier  # noqa: E402
+from kipubim.domain.models import SyncPayload  # noqa: E402
+from kipubim.infrastructure.catalog_file import load_catalog  # noqa: E402
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 

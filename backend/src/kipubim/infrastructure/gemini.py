@@ -9,22 +9,15 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Protocol
 
 import httpx
 
-
-class AIError(RuntimeError):
-    """La IA no respondió o respondió algo inutilizable."""
-
-
-class TextGenerator(Protocol):
-    model: str
-
-    def generate(self, system: str, prompt: str, schema: dict | None = None) -> str: ...
+from ..application.ports import AIError
 
 
 class GeminiClient:
+    """Implementa ``application.ports.TextGenerator`` con la API REST de Gemini."""
+
     def __init__(self, api_key: str, model: str, *, base_url: str, timeout_s: float = 20.0,
                  cache_dir: Path | None = None, transport: httpx.BaseTransport | None = None):
         if not api_key:

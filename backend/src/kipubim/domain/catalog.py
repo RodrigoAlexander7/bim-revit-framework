@@ -1,16 +1,19 @@
-"""Carga y validación del catálogo de APUs (insumo de Civil)."""
+"""Catálogo de APUs (insumo de Civil) y sus reglas de consistencia.
+
+La lectura desde archivo vive en ``infrastructure/catalog_file.py``; aquí solo se arma y
+se **valida** el catálogo: fórmulas evaluables, condiciones conocidas y partidas fantasma
+con APU propio. Un catálogo inconsistente falla temprano en vez de producir costos
+equivocados.
+"""
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
+from collections.abc import Iterable
 
 from pydantic import BaseModel, TypeAdapter
 
 from .formulas import CONDITIONS, FormulaError, evaluate
 from .models import APU
-
-DEFAULT_CATALOG = Path(__file__).resolve().parents[2] / "data" / "apus_catalogo.sample.json"
 
 
 class CatalogError(ValueError):
@@ -32,21 +35,18 @@ class Catalog(BaseModel):
         return [a for a in self.apus.values() if a.quantity_formula]
 
 
-def load_catalog(path: str | Path = DEFAULT_CATALOG) -> Catalog:
-    path = Path(path)
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    items = raw["apus"] if isinstance(raw, dict) else raw
-    apus = TypeAdapter(list[APU]).validate_python(items)
-    catalog = Catalog(source_file=str(path), apus={})
+def build_catalog(items: Iterable[dict | APU], source_file: str) -> Catalog:
+    apus = TypeAdapter(list[APU]).validate_python(list(items))
+    catalog = Catalog(source_file=source_file, apus={})
     for apu in apus:
         if apu.code in catalog.apus:
             raise CatalogError(f"código duplicado en el catálogo: {apu.code}")
         catalog.apus[apu.code] = apu
-    _validate(catalog)
+    validate_catalog(catalog)
     return catalog
 
 
-def _validate(catalog: Catalog) -> None:
+def validate_catalog(catalog: Catalog) -> None:
     """Falla temprano si el catálogo tiene fórmulas, condiciones o referencias rotas."""
     probe = {
         "length_m": 1.0, "height_m": 1.0, "thickness_m": 1.0, "width_m": 1.0,

@@ -23,11 +23,12 @@ dev = [
 ]
 
 [project.scripts]
-kipubim-eval = "kipubim.evaluation:main"
-kipubim-plantilla = "kipubim.datos.plantilla:main"
-kipubim-validar = "kipubim.datos.validar:main"
-kipubim-convertir = "kipubim.datos.convertir:main"
-kipubim-dxf = "kipubim.dxf:main"
+kipubim-eval = "kipubim.interfaces.cli:evaluate"
+kipubim-dxf = "kipubim.interfaces.cli:check_dxf"
+kipubim-plantilla = "kipubim.infrastructure.datos.plantilla:main"
+kipubim-validar = "kipubim.infrastructure.datos.validar:main"
+kipubim-convertir = "kipubim.infrastructure.datos.convertir:main"
+kipubim-serve = "kipubim.interfaces.serve:main"
 
 [tool.ruff]
 line-length = 100

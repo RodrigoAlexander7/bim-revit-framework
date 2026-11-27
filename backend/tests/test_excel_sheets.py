@@ -4,7 +4,8 @@ from decimal import Decimal
 
 from openpyxl import Workbook
 
-from kipubim.excel import CONTROL_SHEET, PRELIMINARY_SHEET, read_budget_rows
+from kipubim.domain.preliminary import CONTROL_SHEET, PRELIMINARY_SHEET
+from kipubim.infrastructure.excel import read_budget_rows
 
 HEADERS = ["Código de partida *", "Descripción *", "Unidad *", "Metrado *",
            "Precio unitario (S/) *", "Parcial (S/)"]

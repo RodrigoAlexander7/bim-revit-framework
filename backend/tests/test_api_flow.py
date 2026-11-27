@@ -12,7 +12,7 @@ PID = "edificio-arequipa-01"
 
 @pytest.fixture(scope="module")
 def client():
-    from kipubim.api import app, service
+    from kipubim.interfaces.api import app, service
 
     service.projects.clear()
     with TestClient(app) as c:

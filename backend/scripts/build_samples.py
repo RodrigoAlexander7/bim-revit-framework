@@ -30,10 +30,10 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from kipubim.catalog import load_catalog
-from kipubim.classifier import PartidaClassifier
-from kipubim.engine import CostEngine
-from kipubim.models import SyncPayload
+from kipubim.domain.classifier import PartidaClassifier
+from kipubim.domain.engine import CostEngine
+from kipubim.domain.models import SyncPayload
+from kipubim.infrastructure.catalog_file import load_catalog
 
 OUT = Path(__file__).resolve().parents[1] / "samples"
 PROJECT = "edificio-arequipa-01"

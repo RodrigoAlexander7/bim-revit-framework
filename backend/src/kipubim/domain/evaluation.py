@@ -13,19 +13,13 @@ Métricas por par de umbrales (tau_sim, tau_margin):
 
 from __future__ import annotations
 
-import argparse
-import csv
-import json
 from dataclasses import asdict, dataclass
-from pathlib import Path
 
 import numpy as np
 
-from .catalog import DEFAULT_CATALOG, Catalog, load_catalog
+from .catalog import Catalog
 from .classifier import DEFAULT_THRESHOLDS, PartidaClassifier, normalize_unit
 from .models import Thresholds
-
-DEFAULT_LABELED = Path(__file__).resolve().parents[2] / "data" / "labeled_descriptions.sample.csv"
 
 
 @dataclass(frozen=True)
@@ -46,14 +40,6 @@ class Metrics:
     coverage: float
     review_top3_recall: float | None
     top1_accuracy: float
-
-
-def load_labeled(path: str | Path) -> list[LabeledExample]:
-    with Path(path).open(encoding="utf-8", newline="") as fh:
-        return [
-            LabeledExample(row["description"], row.get("unit") or None, row["code"].strip())
-            for row in csv.DictReader(fh)
-        ]
 
 
 def _signals(clf: PartidaClassifier, examples: list[LabeledExample]):
@@ -140,43 +126,3 @@ def evaluate_classifier(
         "recommended_thresholds": asdict(best) if best else None,
         "top1_errors": errors,
     }
-
-
-def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--catalog", default=str(DEFAULT_CATALOG))
-    parser.add_argument("--labeled", default=str(DEFAULT_LABELED))
-    parser.add_argument("--target-precision", type=float, default=0.95)
-    args = parser.parse_args(argv)
-
-    report = evaluate_classifier(
-        load_catalog(args.catalog), load_labeled(args.labeled), target_precision=args.target_precision
-    )
-    cur = report["current_thresholds"]
-    print(f"Método: {report['method']}  |  ejemplos etiquetados: {report['n_examples']}")
-    print(f"Exactitud top-1 (sin umbrales): {cur['top1_accuracy']:.1%}")
-    print(
-        f"Umbrales actuales τ_sim={cur['tau_sim']} τ_margen={cur['tau_margin']}: "
-        f"precisión={_pct(cur['precision'])} cobertura={cur['coverage']:.1%} "
-        f"top-3 en revisión={_pct(cur['review_top3_recall'])}"
-    )
-    rec = report["recommended_thresholds"]
-    if rec:
-        print(
-            f"Recomendado (precisión ≥ {args.target_precision:.0%}): τ_sim={rec['tau_sim']} "
-            f"τ_margen={rec['tau_margin']} → precisión={_pct(rec['precision'])} "
-            f"cobertura={rec['coverage']:.1%}"
-        )
-    else:
-        print("Ningún par de umbrales alcanza la precisión objetivo: ampliar sinónimos del catálogo.")
-    if report["top1_errors"]:
-        print("\nErrores top-1 (agregar sinónimos al catálogo):")
-        print(json.dumps(report["top1_errors"], ensure_ascii=False, indent=2))
-
-
-def _pct(value: float | None) -> str:
-    return "n/a" if value is None else f"{value:.1%}"
-
-
-if __name__ == "__main__":
-    main()

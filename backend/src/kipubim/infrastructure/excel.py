@@ -1,8 +1,8 @@
-"""Lectura de presupuestos en Excel (preliminar del proyectista o control S10 exportado).
+"""Adaptador: lectura de presupuestos en Excel (preliminar del proyectista o control S10).
 
 Se detecta la fila de encabezados buscando columnas tipo "Descripción", "Unidad",
 "Metrado/Cantidad" y "Precio". Las filas sin metrado (títulos de capítulo) se omiten.
-Cada línea se clasifica contra el catálogo con evidencia medible.
+La clasificación de cada fila es del dominio (``domain/preliminary.py``).
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from typing import BinaryIO
 
 from openpyxl import load_workbook
 
-from .classifier import PartidaClassifier, normalize
-from .models import PreliminaryLine
+from ..domain.classifier import normalize
+from ..domain.preliminary import BudgetRow
 
 _HEADER_KEYS: dict[str, tuple[str, ...]] = {
     "description": ("descripcion", "partida", "concepto"),
@@ -24,11 +24,6 @@ _HEADER_KEYS: dict[str, tuple[str, ...]] = {
     "unit_price": ("precio unitario", "precio", "pu", "p u", "costo unitario"),
     "item": ("item", "codigo", "cod"),
 }
-
-
-# Pestañas del libro de datos del equipo (tools/formato.py: CONTROL y PRELIMINAR).
-PRELIMINARY_SHEET = "Presupuesto preliminar"
-CONTROL_SHEET = "Presupuesto control"
 
 
 class ExcelFormatError(ValueError):
@@ -72,7 +67,7 @@ def _find_header(rows: list[tuple]) -> tuple[int, dict[str, int]]:
 
 def read_budget_rows(
     source: str | Path | bytes | BinaryIO, sheet: str | None = None
-) -> list[dict]:
+) -> list[BudgetRow]:
     """Filas crudas con metrado: row, item, description, unit, quantity, unit_price.
 
     ``sheet``: pestaña preferida. Si el archivo la tiene (libro de datos del equipo,
@@ -86,7 +81,7 @@ def read_budget_rows(
     wb.close()
     header_idx, cols = _find_header(rows)
 
-    out: list[dict] = []
+    out: list[BudgetRow] = []
     for offset, row in enumerate(rows[header_idx + 1 :], start=header_idx + 2):
         def cell(field: str):
             i = cols.get(field)
@@ -111,24 +106,8 @@ def read_budget_rows(
     return out
 
 
-def classify_budget(
-    source: str | Path | bytes | BinaryIO,
-    classifier: PartidaClassifier,
-    sheet: str | None = None,
-) -> list[PreliminaryLine]:
-    rows = read_budget_rows(source, sheet)
-    results = classifier.classify_many(
-        [r["description"] for r in rows], [r["unit"] for r in rows]
-    )
-    return [
-        PreliminaryLine(
-            row=r["row"],
-            item=r["item"],
-            description_raw=r["description"],
-            unit_raw=r["unit"],
-            quantity=r["quantity"],
-            unit_price_pen=r["unit_price"],
-            classification=c,
-        )
-        for r, c in zip(rows, results)
-    ]
+class ExcelBudgetReader:
+    """Implementa ``application.ports.BudgetReader``."""
+
+    def read(self, data: bytes, sheet: str | None = None) -> list[BudgetRow]:
+        return read_budget_rows(data, sheet)
