@@ -1,0 +1,885 @@
+{
+  "project_id": "edificio-arequipa-01",
+  "version": "v1",
+  "source": "revit_plugin",
+  "timestamp": "2026-11-28T10:30:00-05:00",
+  "elements": [
+    {
+      "element_id": "1001",
+      "source_type": "bim_3d",
+      "category": "Structural Foundations",
+      "family_name": "Z-1_150x150",
+      "level": "Cimentación",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          -0.55,
+          -0.55,
+          -1.2
+        ],
+        "bbox_max": [
+          0.95,
+          0.95,
+          -0.6
+        ],
+        "volume_m3": 1.35
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "1002",
+      "source_type": "bim_3d",
+      "category": "Structural Foundations",
+      "family_name": "Z-1_150x150",
+      "level": "Cimentación",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.049999999999999,
+          -0.55,
+          -1.2
+        ],
+        "bbox_max": [
+          10.549999999999999,
+          0.95,
+          -0.6
+        ],
+        "volume_m3": 1.35
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "1003",
+      "source_type": "bim_3d",
+      "category": "Structural Foundations",
+      "family_name": "Z-1_150x150",
+      "level": "Cimentación",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          -0.55,
+          7.05,
+          -1.2
+        ],
+        "bbox_max": [
+          0.95,
+          8.549999999999999,
+          -0.6
+        ],
+        "volume_m3": 1.35
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "1004",
+      "source_type": "bim_3d",
+      "category": "Structural Foundations",
+      "family_name": "Z-1_150x150",
+      "level": "Cimentación",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.049999999999999,
+          7.05,
+          -1.2
+        ],
+        "bbox_max": [
+          10.549999999999999,
+          8.549999999999999,
+          -0.6
+        ],
+        "volume_m3": 1.35
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3001",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          0.0
+        ],
+        "bbox_max": [
+          0.4,
+          0.4,
+          3.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3002",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0,
+          0.0
+        ],
+        "bbox_max": [
+          10.0,
+          0.4,
+          3.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3003",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          7.6,
+          0.0
+        ],
+        "bbox_max": [
+          0.4,
+          8.0,
+          3.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3004",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          7.6,
+          0.0
+        ],
+        "bbox_max": [
+          10.0,
+          8.0,
+          3.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4001",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-101_25x50",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          2.5
+        ],
+        "bbox_max": [
+          10,
+          0.25,
+          3.0
+        ],
+        "volume_m3": 1.25,
+        "length_m": 10,
+        "lateral_area_m2": 12.5
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4002",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-101_25x50",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          7.75,
+          2.5
+        ],
+        "bbox_max": [
+          10,
+          8.0,
+          3.0
+        ],
+        "volume_m3": 1.25,
+        "length_m": 10.0,
+        "lateral_area_m2": 12.5
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4003",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-102_25x50",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          2.5
+        ],
+        "bbox_max": [
+          0.25,
+          8,
+          3.0
+        ],
+        "volume_m3": 1.0,
+        "length_m": 8,
+        "lateral_area_m2": 10.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4004",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-102_25x50",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.75,
+          0,
+          2.5
+        ],
+        "bbox_max": [
+          10.0,
+          8,
+          3.0
+        ],
+        "volume_m3": 1.0,
+        "length_m": 8.0,
+        "lateral_area_m2": 10.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "6001",
+      "source_type": "bim_3d",
+      "category": "Floors",
+      "family_name": "Losa_Aligerada_20",
+      "level": "Nivel 1",
+      "material": "Losa aligerada h=20",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          2.8
+        ],
+        "bbox_max": [
+          10,
+          8,
+          3.0
+        ],
+        "volume_m3": 16.0,
+        "area_m2": 80.0,
+        "thickness_m": 0.2
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8001",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 1",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          0.0,
+          0.0
+        ],
+        "bbox_max": [
+          9.6,
+          0.15,
+          2.5
+        ],
+        "volume_m3": 3.45,
+        "length_m": 9.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 23.0,
+        "lateral_area_m2": 46.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8002",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 1",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          0.0,
+          0.4,
+          0.0
+        ],
+        "bbox_max": [
+          0.15,
+          7.6000000000000005,
+          2.5
+        ],
+        "volume_m3": 2.7,
+        "length_m": 7.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 18.0,
+        "lateral_area_m2": 36.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8003",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 1",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0.4,
+          0.0
+        ],
+        "bbox_max": [
+          9.75,
+          7.6000000000000005,
+          2.5
+        ],
+        "volume_m3": 2.7,
+        "length_m": 7.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 18.0,
+        "lateral_area_m2": 36.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "7001",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Placa_PL1",
+      "level": "Nivel 1",
+      "material": "Concreto armado f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          7.6,
+          0.0
+        ],
+        "bbox_max": [
+          3.4,
+          7.8,
+          2.5
+        ],
+        "volume_m3": 1.5,
+        "length_m": 3.0,
+        "height_m": 2.5,
+        "thickness_m": 0.2,
+        "area_m2": 7.5,
+        "lateral_area_m2": 15.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3101",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          3.0
+        ],
+        "bbox_max": [
+          0.4,
+          0.4,
+          6.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3102",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0,
+          3.0
+        ],
+        "bbox_max": [
+          10.0,
+          0.4,
+          6.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3103",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          0.4,
+          8.0,
+          6.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3104",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          10.0,
+          8.0,
+          6.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4101",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-101_25x50",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          5.5
+        ],
+        "bbox_max": [
+          10,
+          0.25,
+          6.0
+        ],
+        "volume_m3": 1.25,
+        "length_m": 10,
+        "lateral_area_m2": 12.5
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4102",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-101_25x50",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          7.75,
+          5.5
+        ],
+        "bbox_max": [
+          10,
+          8.0,
+          6.0
+        ],
+        "volume_m3": 1.25,
+        "length_m": 10.0,
+        "lateral_area_m2": 12.5
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4103",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-102_25x50",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          5.5
+        ],
+        "bbox_max": [
+          0.25,
+          8,
+          6.0
+        ],
+        "volume_m3": 1.0,
+        "length_m": 8,
+        "lateral_area_m2": 10.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "4104",
+      "source_type": "bim_3d",
+      "category": "Structural Framing",
+      "family_name": "V-102_25x50",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.75,
+          0,
+          5.5
+        ],
+        "bbox_max": [
+          10.0,
+          8,
+          6.0
+        ],
+        "volume_m3": 1.0,
+        "length_m": 8.0,
+        "lateral_area_m2": 10.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "6002",
+      "source_type": "bim_3d",
+      "category": "Floors",
+      "family_name": "Losa_Aligerada_20",
+      "level": "Nivel 2",
+      "material": "Losa aligerada h=20",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          5.8
+        ],
+        "bbox_max": [
+          10,
+          8,
+          6.0
+        ],
+        "volume_m3": 16.0,
+        "area_m2": 80.0,
+        "thickness_m": 0.2
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8101",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 2",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          0.0,
+          3.0
+        ],
+        "bbox_max": [
+          9.6,
+          0.15,
+          5.5
+        ],
+        "volume_m3": 3.45,
+        "length_m": 9.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 23.0,
+        "lateral_area_m2": 46.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8102",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 2",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          0.0,
+          0.4,
+          3.0
+        ],
+        "bbox_max": [
+          0.15,
+          7.6000000000000005,
+          5.5
+        ],
+        "volume_m3": 2.7,
+        "length_m": 7.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 18.0,
+        "lateral_area_m2": 36.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8103",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 2",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0.4,
+          3.0
+        ],
+        "bbox_max": [
+          9.75,
+          7.6000000000000005,
+          5.5
+        ],
+        "volume_m3": 2.7,
+        "length_m": 7.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 18.0,
+        "lateral_area_m2": 36.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "7002",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Placa_PL1",
+      "level": "Nivel 2",
+      "material": "Concreto armado f'c=210",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          3.4,
+          7.8,
+          5.5
+        ],
+        "volume_m3": 1.5,
+        "length_m": 3.0,
+        "height_m": 2.5,
+        "thickness_m": 0.2,
+        "area_m2": 7.5,
+        "lateral_area_m2": 15.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "8492",
+      "source_type": "bim_3d",
+      "category": "Walls",
+      "family_name": "Muro_Gen_15cm_Final_v2",
+      "level": "Nivel 2",
+      "material": "Ladrillo King Kong 18 huecos",
+      "geometry": {
+        "bbox_min": [
+          3.4,
+          4.0,
+          3.0
+        ],
+        "bbox_max": [
+          9.6,
+          4.15,
+          5.5
+        ],
+        "volume_m3": 2.325,
+        "length_m": 6.2,
+        "height_m": 2.5,
+        "thickness_m": 0.15,
+        "area_m2": 15.5,
+        "lateral_area_m2": 31.0
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "3108",
+      "source_type": "bim_3d",
+      "category": "Structural Columns",
+      "family_name": "C1_40x40",
+      "level": "Nivel 2",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          10.0,
+          8.0,
+          6.0
+        ],
+        "volume_m3": 0.48,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    },
+    {
+      "element_id": "5001",
+      "source_type": "bim_3d",
+      "category": "Generic Models",
+      "family_name": "Col_C2_30x50",
+      "level": "Nivel 1",
+      "material": "Concreto f'c=210",
+      "geometry": {
+        "bbox_min": [
+          4.8,
+          3.8,
+          0.0
+        ],
+        "bbox_max": [
+          5.1,
+          4.3,
+          3.0
+        ],
+        "volume_m3": 0.45,
+        "height_m": 3.0,
+        "lateral_area_m2": 4.8
+      },
+      "parameters": {
+        "rebar_modeled": false
+      }
+    }
+  ]
+}

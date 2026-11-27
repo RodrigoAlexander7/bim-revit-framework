@@ -1,0 +1,246 @@
+{
+  "project_id": "edificio-arequipa-01",
+  "version": "v1",
+  "source": "dxf_web",
+  "elements": [
+    {
+      "element_id": "DXF-3101",
+      "source_type": "cad_2d",
+      "category": "Structural Columns",
+      "family_name": "COLUMNAS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          0,
+          0,
+          3.0
+        ],
+        "bbox_max": [
+          0.4,
+          0.4,
+          3.0
+        ],
+        "length_m": null,
+        "height_m": null
+      },
+      "parameters": {
+        "layer": "COLUMNAS"
+      }
+    },
+    {
+      "element_id": "DXF-3102",
+      "source_type": "cad_2d",
+      "category": "Structural Columns",
+      "family_name": "COLUMNAS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0,
+          3.0
+        ],
+        "bbox_max": [
+          10.0,
+          0.4,
+          3.0
+        ],
+        "length_m": null,
+        "height_m": null
+      },
+      "parameters": {
+        "layer": "COLUMNAS"
+      }
+    },
+    {
+      "element_id": "DXF-3103",
+      "source_type": "cad_2d",
+      "category": "Structural Columns",
+      "family_name": "COLUMNAS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          0,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          0.4,
+          8.0,
+          3.0
+        ],
+        "length_m": null,
+        "height_m": null
+      },
+      "parameters": {
+        "layer": "COLUMNAS"
+      }
+    },
+    {
+      "element_id": "DXF-3104",
+      "source_type": "cad_2d",
+      "category": "Structural Columns",
+      "family_name": "COLUMNAS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          10.0,
+          8.0,
+          3.0
+        ],
+        "length_m": null,
+        "height_m": null
+      },
+      "parameters": {
+        "layer": "COLUMNAS"
+      }
+    },
+    {
+      "element_id": "DXF-8101",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          0.0,
+          3.0
+        ],
+        "bbox_max": [
+          9.6,
+          0.15,
+          3.0
+        ],
+        "length_m": 9.2,
+        "height_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    },
+    {
+      "element_id": "DXF-8102",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          0.0,
+          0.4,
+          3.0
+        ],
+        "bbox_max": [
+          0.15,
+          7.6000000000000005,
+          3.0
+        ],
+        "length_m": 7.2,
+        "height_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    },
+    {
+      "element_id": "DXF-8103",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          9.6,
+          0.4,
+          3.0
+        ],
+        "bbox_max": [
+          9.75,
+          7.6000000000000005,
+          3.0
+        ],
+        "length_m": 7.2,
+        "height_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    },
+    {
+      "element_id": "DXF-7002",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          0.4,
+          7.6,
+          3.0
+        ],
+        "bbox_max": [
+          3.4,
+          7.8,
+          3.0
+        ],
+        "length_m": 3.0,
+        "height_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    },
+    {
+      "element_id": "DXF-8492",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          3.4,
+          4.0,
+          3.0
+        ],
+        "bbox_max": [
+          9.4,
+          4.15,
+          3.0
+        ],
+        "length_m": 6.0,
+        "height_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    },
+    {
+      "element_id": "DXF-EXTRA-01",
+      "source_type": "cad_2d",
+      "category": "Walls",
+      "family_name": "MUROS",
+      "level": "Nivel 2",
+      "geometry": {
+        "bbox_min": [
+          6.0,
+          1.0,
+          3.0
+        ],
+        "bbox_max": [
+          6.15,
+          3.5,
+          3.0
+        ],
+        "length_m": 2.5
+      },
+      "parameters": {
+        "layer": "MUROS"
+      }
+    }
+  ]
+}

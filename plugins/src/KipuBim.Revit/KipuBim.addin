@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Manifiesto del plugin. Se copia a %AppData%\Autodesk\Revit\Addins\2025\ (o 2026) junto con
+  la carpeta KipuBIM\ que contiene las DLL (ver plugins/scripts/install-revit.ps1).
+-->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>KipuBIM 5D</Name>
+    <Assembly>KipuBIM\KipuBim.Revit.dll</Assembly>
+    <FullClassName>KipuBim.Revit.App</FullClassName>
+    <AddInId>6E2A7B5C-1F3D-4C8E-9A0B-5D7E3F1C2A84</AddInId>
+    <VendorId>KIPUBIM</VendorId>
+    <VendorDescription>KipuBIM 5D — auditoría presupuestal BIM 5D</VendorDescription>
+  </AddIn>
+</RevitAddIns>

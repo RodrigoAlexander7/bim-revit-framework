@@ -1,1 +1,32 @@
 utils/**
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Estado persistido del backend (proyectos, versiones, cachés de IA)
+backend/var/
+
+# Datos reales del equipo (solo se versiona el README)
+datos/entregas/*
+!datos/entregas/README.md
+
+# Web
+web/node_modules/
+web/.svelte-kit/
+web/build/
+
+# .NET
+plugins/**/bin/
+plugins/**/obj/
+plugins/**/*.user
+plugins/.vs/
+plugins/dist/

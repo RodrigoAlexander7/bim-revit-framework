@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Núcleo compartido por los plugins de Revit y AutoCAD. No depende de Revit, AutoCAD ni WPF:
+    contrato de datos, cliente HTTP, canal en vivo (WebSocket), configuración y la geometría
+    pura (conversión de unidades, áreas laterales). Se prueba en cualquier sistema operativo.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>KipuBim.Connector</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KipuBim.Connector.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Diálogos WPF compartidos por Revit y AutoCAD (elegir proyecto, configuración) y la base
+    MVVM. Usan el aspecto estándar de Windows (Segoe UI 9 pt, colores del sistema), igual que
+    los diálogos propios de Revit y AutoCAD.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>KipuBim.Ui</RootNamespace>
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KipuBim.Connector/KipuBim.Connector.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="../../assets/icons/*.png" Link="Icons/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,54 @@
+<Window x:Class="KipuBim.Ui.Dialogs.ProjectPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KipuBIM — Vincular proyecto" Width="460"
+        Style="{DynamicResource NativeWindow}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="NativeStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Visible" />
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <StackPanel Margin="11">
+        <TextBlock Style="{StaticResource Heading}" Text="¿A qué proyecto pertenece este archivo?" />
+        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,11">
+            <Run Text="{Binding FileName, Mode=OneWay}" FontWeight="SemiBold" />
+            <Run Text=" quedará vinculado al proyecto elegido: cada sincronización irá siempre a ese proyecto, sin volver a preguntar." />
+        </TextBlock>
+
+        <RadioButton Content="Proyecto existente" IsChecked="{Binding Choosing}" Margin="0,0,0,5" />
+        <ListBox ItemsSource="{Binding Projects}" SelectedItem="{Binding Selected}" Height="150"
+                 Margin="18,0,0,11" IsEnabled="{Binding Choosing}" />
+
+        <RadioButton Content="Crear un proyecto nuevo" IsChecked="{Binding Creating}" Margin="0,0,0,5" />
+        <Grid Margin="18,0,0,0" IsEnabled="{Binding Creating}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="7" />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Label Content="_Nombre:" Target="{Binding ElementName=NameBox}" Padding="0,0,11,0" VerticalAlignment="Center" />
+            <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="2" Content="_Identificador:" Target="{Binding ElementName=IdBox}" Padding="0,0,11,0" VerticalAlignment="Center" />
+            <TextBox x:Name="IdBox" Grid.Row="2" Grid.Column="1" FontFamily="Consolas"
+                     Text="{Binding NewId, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Hint}" Text="{Binding IdHint}" Margin="0,3,0,0" />
+        </Grid>
+
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Status}" Margin="0,11,0,0" />
+
+        <DockPanel Margin="0,11,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Margin="0" Content="_Actualizar lista" Command="{Binding RefreshCommand}" />
+            <Button DockPanel.Dock="Right" Content="Cancelar" IsCancel="True" />
+            <Button DockPanel.Dock="Right" Content="_Vincular" IsDefault="True" Command="{Binding ConfirmCommand}" />
+        </DockPanel>
+    </StackPanel>
+</Window>

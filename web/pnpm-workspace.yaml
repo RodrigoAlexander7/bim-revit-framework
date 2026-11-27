@@ -1,0 +1,3 @@
+# esbuild (usado por Vite) necesita su script de instalación para bajar el binario.
+allowBuilds:
+  esbuild: true

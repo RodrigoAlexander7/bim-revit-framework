@@ -1,0 +1,17 @@
+<Project>
+  <!-- Configuración común a todos los proyectos de los plugins. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Version>1.0.0</Version>
+    <Company>KipuBIM 5D</Company>
+    <Product>KipuBIM 5D</Product>
+    <Copyright>KipuBIM 5D — Hackathon BIM + IA UNSA 2026</Copyright>
+    <!-- Permite compilar los proyectos net8.0-windows (WPF) también desde Linux/macOS. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
