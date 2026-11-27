@@ -11,21 +11,9 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..domain.catalog import Catalog
+from ..domain.diff import ALERT_LABELS
 from ..domain.models import AuditResponse, BudgetDiff, PreliminaryLine
 from .ports import AIError, TextGenerator
-
-ALERT_LABELS = {
-    "duplicate_element": "elemento duplicado en el modelo",
-    "duplicate_charge": "partida cobrada dos veces en el Excel",
-    "quantity_mismatch": "desfase de metrado Excel vs. modelo",
-    "ghost_item": "partida fantasma omitida",
-    "omission": "partida omitida en el Excel",
-    "unsupported_item": "partida del Excel sin respaldo en el modelo",
-    "mismatch_2d3d": "desfase entre plano 2D y modelo 3D",
-    "missing_in_3d": "elemento del plano que no está en el modelo",
-    "missing_in_2d": "elemento del modelo que no está en el plano",
-    "classification_review": "clasificación que requiere revisión",
-}
 
 SYSTEM_REPORT = (
     "Eres el redactor de informes de KipuBIM 5D, una herramienta de auditoría de presupuestos "

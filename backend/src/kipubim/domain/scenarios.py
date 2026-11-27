@@ -101,8 +101,9 @@ def evaluate(
                 target, price_after = alternative, alternative.unit_price_pen
             else:
                 price_after = _price(apu, scenario)
-                if (scenario.component not in (None, "unit_price")
-                        and price_after == apu.unit_price_pen and scenario.change_pct):
+                c = apu.components
+                if (scenario.component not in (None, "unit_price") and scenario.change_pct
+                        and c.mano_obra_pen + c.materiales_pen + c.equipos_pen == ZERO):
                     no_breakdown.append(code)
         after = (before if price_after == apu.unit_price_pen
                  else sum((money(q * price_after) for q in lines_by_code[code]), ZERO))
@@ -116,7 +117,7 @@ def evaluate(
             lines.append(ScenarioLine(
                 code=code, name=apu.name, unit=apu.unit, quantity=qty,
                 unit_price_before_pen=apu.unit_price_pen, unit_price_after_pen=price_after,
-                subtotal_before_pen=before, subtotal_after_pen=after,
+                subtotal_before_pen=before, subtotal_after_pen=after, delta_pen=after - before,
                 labor_hours_before=round(hb, 2), labor_hours_after=round(ha, 2),
                 waste_quantity_before=round(float(qty) * apu.waste_factor_pct / 100, 4),
                 waste_quantity_after=round(float(qty) * target.waste_factor_pct / 100, 4),

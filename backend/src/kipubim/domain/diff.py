@@ -124,6 +124,20 @@ def budget_diff(
 
 
 _STATUS_TXT = {"added": "nuevo", "removed": "eliminado", "modified": "modificado"}
+
+# Nombre de cada tipo de alerta en los textos para personas (informes, resúmenes).
+ALERT_LABELS = {
+    "duplicate_element": "elemento duplicado en el modelo",
+    "duplicate_charge": "partida cobrada dos veces en el Excel",
+    "quantity_mismatch": "desfase de metrado Excel vs. modelo",
+    "ghost_item": "partida fantasma omitida",
+    "omission": "partida omitida en el Excel",
+    "unsupported_item": "partida del Excel sin respaldo en el modelo",
+    "mismatch_2d3d": "desfase entre plano 2D y modelo 3D",
+    "missing_in_3d": "elemento del plano que no está en el modelo",
+    "missing_in_2d": "elemento del modelo que no está en el plano",
+    "classification_review": "clasificación que requiere revisión",
+}
 _FIELD_TXT = {
     "length_m": ("longitud", "m"), "height_m": ("altura", "m"), "thickness_m": ("espesor", "m"),
     "area_m2": ("área", "m2"), "volume_m3": ("volumen", "m3"),
@@ -171,7 +185,9 @@ def audit_summary(budget: ModelBudget, alerts: list[Alert], diff: BudgetDiff | N
         f"{len(budget.lines)} líneas trazables. {len(alerts)} alertas"
     )
     if by_type:
-        text += " (" + ", ".join(f"{n} {t}" for t, n in sorted(by_type.items())) + ")"
+        text += " (" + "; ".join(
+            f"{n} {ALERT_LABELS.get(t, t)}"
+            for t, n in sorted(by_type.items(), key=lambda kv: (-kv[1], kv[0]))) + ")"
     text += f"; impacto estimado por omisiones y duplicidades: S/ {money(impact):,.2f}."
     if review:
         text += f" {review} requieren revisión del ingeniero."

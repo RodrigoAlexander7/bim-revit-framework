@@ -370,6 +370,7 @@ class ScenarioLine(BaseModel):
     unit_price_after_pen: Decimal
     subtotal_before_pen: Decimal
     subtotal_after_pen: Decimal
+    delta_pen: Decimal
     labor_hours_before: float
     labor_hours_after: float
     waste_quantity_before: float
