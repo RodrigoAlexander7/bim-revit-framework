@@ -1,6 +1,6 @@
 """API FastAPI de KipuBIM 5D.
 
-    uv run uvicorn kipubim.api:app --reload
+    uv run kipubim-serve          (o: uv run uvicorn kipubim.interfaces.api:app --reload)
 
 Un solo proceso sirve la API (``/api/v1``), el WebSocket de tiempo real (``/ws/{proyecto}``)
 y, si existe ``web/build``, la Web App. Así la demo se levanta con un único comando.

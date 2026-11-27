@@ -1,6 +1,6 @@
 """Auditoría: cruza modelo 3D, plano 2D y presupuesto preliminar Excel.
 
-Alertas (ver docs/arquitectura-modulos.md §2):
+Alertas (ver docs/arq/arquitectura-modulos.md §2):
 * Duplicidades: elementos superpuestos en el modelo / partidas cobradas dos veces en el Excel.
 * Desfases: metrado del Excel vs. metrado del modelo; plano 2D vs. modelo 3D.
 * Partidas fantasma / omisiones: partidas que exige el modelo y no aparecen en el Excel.

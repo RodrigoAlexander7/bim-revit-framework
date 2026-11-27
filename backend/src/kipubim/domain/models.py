@@ -1,4 +1,4 @@
-"""Contrato de datos único (ver docs/contrato-datos.md).
+"""Contrato de datos único (ver docs/arq/contrato-datos.md).
 
 Todos los conectores (plugin Revit, parser DXF/IFC, carga web) producen `SyncPayload`.
 Los montos se manejan con `Decimal` para que el cálculo sea exacto y reproducible.

@@ -1,7 +1,7 @@
 """Clasificador de texto libre → código del Reglamento Nacional de Metrados.
 
 La confianza NO es autodeclarada por un LLM: sale de dos señales medibles y reproducibles
-(ver docs/arquitectura-modulos.md, sección "Confianza medible"):
+(ver docs/arq/arquitectura-modulos.md, sección "Confianza medible"):
 
 * ``s1``: similitud coseno entre la descripción normalizada y la partida más cercana
   del catálogo (nombre oficial + sinónimos/abreviaturas cargados por Civil).

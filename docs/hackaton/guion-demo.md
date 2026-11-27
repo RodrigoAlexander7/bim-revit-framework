@@ -17,7 +17,7 @@ Secuencia recomendada para la sustentación final del **sábado 28 de noviembre*
 ## Insumos Requeridos para la Demo (Caso de Prueba)
 
 - **Edificación multifamiliar/comercial mediana (`v1` y `v2`):**
-  - Modelo Revit `v1` (y respaldo JSON/`IFC`) con errores sembrados: 1 elemento duplicado, 1 familia mal nombrada y elementos sin partidas dependientes en el Excel.
+  - Modelo Revit `v1` (y respaldo JSON) con errores sembrados: 1 elemento duplicado, 1 familia mal nombrada y elementos sin partidas dependientes en el Excel.
   - Cambio ensayado en vivo (`v1 → v2`): extensión de muro + modificación de vano (más respaldo `v2.json`).
 - **Plano `DXF`** con capas estándar (`MUROS`, `COLUMNAS`, `LOSAS`) y un desfase controlado respecto al modelo 3D.
 - **Presupuesto preliminar `Excel`** con omisiones controladas.

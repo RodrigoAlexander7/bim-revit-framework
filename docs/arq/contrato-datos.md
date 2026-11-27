@@ -169,3 +169,72 @@ Al hacer clic en una alerta o fila del `Budget Diff` en la Web App, el backend e
   "zoom_to_fit": true
 }
 ```
+
+Cada cliente se conecta a `/ws/{project_id}?client=revit|autocad|web`. El resaltado solo llega a los plugins. La web recibe además:
+
+```json
+{ "action": "project_updated", "version": "v2" }
+```
+
+```json
+{ "action": "clients_changed" }
+```
+
+Los ids del plano 2D tienen la forma `DXF-<handle>` (ej. `DXF-8C`): el handle del DXF exportado es el mismo del DWG, así que el plugin de AutoCAD encuentra la entidad exacta.
+
+---
+
+## 5. Proyectos (`/api/v1/projects`)
+
+Cada proyecto es un entorno separado. El id cumple `^[a-z0-9][a-z0-9-]{1,62}$` y se guarda dentro del archivo: en Revit, en *Información de proyecto → Número de proyecto*; en AutoCAD, en `DWGPROPS → KipuBIM_Proyecto`.
+
+```json
+{
+  "project_id": "edificio-arequipa-01",
+  "name": "Edificio multifamiliar Arequipa",
+  "versions": ["v1", "v2"],
+  "latest_total_pen": "91295.54",
+  "cad_levels": ["Nivel 2"],
+  "has_preliminary": true,
+  "has_control": true
+}
+```
+
+Los montos (`Decimal`) se serializan como texto para no perder precisión.
+
+---
+
+## 6. Plano 2D por nivel (`POST /api/v1/projects/{id}/cad`, multipart)
+
+| Campo | Ejemplo | Uso |
+| :--- | :--- | :--- |
+| `file` | `planta_nivel2.dxf` | DXF con capas `MUROS`, `COLUMNAS`, `LOSAS` (polilíneas cerradas, metros). |
+| `level` | `Nivel 2` | Nivel al que pertenece la planta. |
+| `elevation_m` | `3.0` | Cota del nivel. |
+| `height_m` | `2.8` | Altura de entrepiso (para áreas y volúmenes de muros y columnas). |
+| `slab_thickness_m` | `0.20` | Opcional: volumen de losas. |
+| `strict` | `true` | Si el plano tiene errores, no se carga (responde 422 con el reporte). |
+
+Subir otra vez el mismo nivel reemplaza solo ese nivel. `POST …/cad/check` devuelve el mismo reporte sin cargar nada.
+
+---
+
+## 7. Escenarios (`POST /api/v1/projects/{id}/scenarios/evaluate`)
+
+```json
+{
+  "scenario": {
+    "id": "ESC-02",
+    "name": "Alza del acero en columnas",
+    "kind": "price_change",
+    "part_code": "OE.2.3.7.3",
+    "component": "materiales_pen",
+    "change_pct": 15,
+    "assumption": "Alza del acero corrugado",
+    "source": "Cotización"
+  },
+  "crew_size": 8
+}
+```
+
+`kind` puede ser `price_change` (con `component` y `change_pct`; `part_code` acepta `TODAS`) o `alternative` (con `alternative_code`, que debe tener la misma unidad). La respuesta trae, antes y después: total, horas-hombre, días-cuadrilla y merma por partida, más la lista de supuestos. Todo lo calcula el motor; la IA no interviene.

@@ -12,13 +12,13 @@ Dos puertas de entrada desacopladas alimentan el mismo backend:
   - **Plugin Revit (C# .NET):** botón **"Sincronizar con KipuBIM"** que extrae directamente `ElementId`, geometría real, áreas de caras, volúmenes, niveles, materiales y relaciones de hospedaje (ej. ventana → muro) en JSON, y mantiene un canal WebSocket para resaltado inverso en 3D.
   - **Plugin AutoCAD (opcional / Bonus):** botón de 1 clic para extraer capas estándar (`MUROS`, `COLUMNAS`, `LOSAS`) directamente a JSON sin exportar `DXF` manualmente.
 - **Carga Web directa (universal + fallback):**
-  - Subida de planos `DXF` (capas estándar + altura de entrepiso configurable), modelo `IFC`/JSON y presupuesto preliminar en `Excel` para usuarios sin licencias CAD/BIM instaladas.
+  - Subida de planos `DXF` (capas estándar + altura de entrepiso configurable), modelo en JSON del contrato (plan B) y presupuesto preliminar en `Excel` para usuarios sin licencias CAD/BIM instaladas.
 
 ---
 
 ## 2. Auditoría BIM + IA con Trazabilidad Normativa
 
-El sistema cruza automáticamente las cantidades del plano 2D (`DXF`/AutoCAD), el modelo 3D (`Revit`/`IFC`) y el presupuesto en `Excel` para detectar **3 tipos de alertas críticas**:
+El sistema cruza automáticamente las cantidades del plano 2D (`DXF`/AutoCAD), el modelo 3D (`Revit`) y el presupuesto en `Excel` para detectar **3 tipos de alertas críticas**:
 
 1. **Duplicidades:** elementos superpuestos en el mismo volumen o partidas/metrados cobrados más de una vez.
 2. **Desfases 2D/3D:** diferencias de medidas, áreas o volúmenes entre el plano 2D, el modelo 3D y el presupuesto preliminar.
@@ -69,7 +69,7 @@ El `%` de confianza **no es lo que un LLM dice de sí mismo**; sale de señales 
 
 | Capacidad | Prioridad 1 — MVP Full Day | Prioridad 2 — Bonus / Post-Hackathon |
 | :--- | :--- | :--- |
-| **Revit** | Plugin ligero 1-clic (Sync JSON + Resaltado 3D vía WebSocket) + fallback `IFC`/JSON web. | Escritura inversa de parámetros optimizados al modelo Revit. |
+| **Revit** | Plugin ligero 1-clic (Sync JSON + Resaltado 3D vía WebSocket) + fallback JSON por la web. (Lector `IFC`: fuera del MVP, ver SDD ADR-8.) | Escritura inversa de parámetros optimizados al modelo Revit. |
 | **AutoCAD** | Parser web de `DXF` con capas estándar + alturas configurables. | Plugin ligero 1-clic en AutoCAD (.NET / AutoLISP) + capas no estándar. |
 | **Catálogo APUs** | 30–40 partidas reales de Arequipa (estructuras y arquitectura básica). | Catálogo completo por especialidades y actualización regional de precios. |
 | **IA (clasificación)** | Mapeo Excel → código del Reglamento con similitud + margen, umbrales calibrados sobre set etiquetado y revisión humana. | Embeddings semánticos multilingües y reentrenamiento con las correcciones del ingeniero. |

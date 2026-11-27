@@ -1,6 +1,6 @@
 # Guía de entrega — María (Arquitectura, modelo Revit)
 
-**Tu entrega:** el modelo Revit en dos versiones (`edificio_v1.rvt` y `edificio_v2.rvt`), más un respaldo `IFC` de cada una.
+**Tu entrega:** el modelo Revit en dos versiones (`edificio_v1.rvt` y `edificio_v2.rvt`). El respaldo es el JSON de cada versión, que se descarga del servidor después de sincronizar.
 **No llenas ningún Excel de datos:** el plugin lee el modelo directamente. Por eso **la forma de modelar es tu formato**: si algo se modela distinto, el sistema lo mide distinto.
 
 ## Reglas de modelado (y por qué)
@@ -35,4 +35,4 @@ Crea una **tabla de planificación** por categoría con: Familia y tipo, Nivel, 
 
 ## Cómo entregar
 
-Envía a Rodrigo los `.rvt` de v1 y v2, el `IFC` de cada uno (**Archivo → Exportar → IFC**) y las tablas exportadas.
+Envía a Rodrigo los `.rvt` de v1 y v2 y las tablas exportadas. Después de sincronizar cada versión con el plugin, Rodrigo guarda su respaldo para el plan B con `GET /api/v1/projects/<id>/model?version=v1` (y `v2`).
