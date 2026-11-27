@@ -1,0 +1,308 @@
+{
+  "_aviso": "CATÁLOGO DE EJEMPLO PARA DESARROLLO. Precios, rendimientos, cuantías y códigos NO son reales: Civil debe reemplazar este archivo por apus_arequipa.json con APUs reales de Arequipa y códigos validados contra la Norma Técnica de Metrados.",
+  "apus": [
+    {
+      "code": "OE.2.1.1",
+      "name": "Excavación de zanjas para zapatas",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 38.50,
+      "labor_hours_per_unit": 2.0,
+      "components": {"mano_obra_pen": 34.00, "materiales_pen": 0.00, "equipos_pen": 4.50},
+      "norm_reference": "Norma Técnica de Metrados — Movimiento de tierras (código a validar)",
+      "aliases": ["excavacion manual para zapatas", "excav. zanjas", "excavacion de cimentacion"]
+    },
+    {
+      "code": "OE.2.1.2",
+      "name": "Eliminación de material excedente",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 32.00,
+      "labor_hours_per_unit": 0.5,
+      "components": {"mano_obra_pen": 8.00, "materiales_pen": 0.00, "equipos_pen": 24.00},
+      "norm_reference": "Norma Técnica de Metrados — Movimiento de tierras (código a validar)",
+      "aliases": ["elim. material excedente", "eliminacion de desmonte", "acarreo y eliminacion de material"]
+    },
+    {
+      "code": "OE.2.3.1.1",
+      "name": "Concreto en zapatas f'c=210 kg/cm2",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 455.00,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 3.5,
+      "components": {"mano_obra_pen": 95.00, "materiales_pen": 330.00, "equipos_pen": 30.00},
+      "norm_reference": "Norma Técnica de Metrados — Concreto armado: zapatas (código a validar)",
+      "aliases": ["concreto zapatas fc 210", "c°a° zapatas"],
+      "quantity_formula": "volume_m3",
+      "applies_to": {"categories": ["Structural Foundations", "OST_StructuralFoundation"]},
+      "ghost_dependencies": [
+        {"code": "OE.2.1.1", "name": "Excavación de zanjas para zapatas", "formula": "volume_m3 * 1.3", "unit": "m3",
+         "assumption": "Sobreexcavación de 30 % sobre el volumen de la zapata (a validar por Civil)."},
+        {"code": "OE.2.1.2", "name": "Eliminación de material excedente", "formula": "volume_m3 * 1.3 * 1.25", "unit": "m3",
+         "assumption": "Volumen excavado con esponjamiento de 25 % (a validar por Civil)."},
+        {"code": "OE.2.3.1.3", "name": "Acero en zapatas (por cuantía)", "formula": "volume_m3 * 50", "unit": "kg",
+         "condition": "if_rebar_not_modeled", "assumption": "Cuantía referencial 50 kg/m3 (a validar por Civil)."}
+      ]
+    },
+    {
+      "code": "OE.2.3.1.3",
+      "name": "Acero corrugado fy=4200 kg/cm2 en zapatas",
+      "unit": "kg",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 6.20,
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.06,
+      "components": {"mano_obra_pen": 1.40, "materiales_pen": 4.60, "equipos_pen": 0.20},
+      "norm_reference": "Norma Técnica de Metrados — Acero de refuerzo (código a validar)",
+      "aliases": ["acero zapatas grado 60", "fierro corrugado zapatas"]
+    },
+    {
+      "code": "OE.2.3.7.1",
+      "name": "Concreto en columnas f'c=210 kg/cm2",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 485.60,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 4.2,
+      "components": {"mano_obra_pen": 112.40, "materiales_pen": 338.20, "equipos_pen": 35.00},
+      "norm_reference": "Norma Técnica de Metrados — Concreto armado: columnas (código a validar)",
+      "aliases": ["conc. columnas fc 210", "c°a° columnas", "columna concreto armado", "columna c1 40x40"],
+      "quantity_formula": "volume_m3",
+      "applies_to": {"categories": ["Structural Columns", "OST_StructuralColumns"]},
+      "ghost_dependencies": [
+        {"code": "OE.2.3.7.2", "name": "Encofrado y desencofrado normal en columnas", "formula": "lateral_area_m2", "unit": "m2"},
+        {"code": "OE.2.3.7.3", "name": "Acero corrugado fy=4200 kg/cm2 (estimado por cuantía)", "formula": "volume_m3 * 120", "unit": "kg",
+         "condition": "if_rebar_not_modeled", "assumption": "Cuantía referencial 120 kg/m3 (a validar por Civil)."},
+        {"code": "OE.3.2.2", "name": "Tarrajeo de columnas", "formula": "lateral_area_m2", "unit": "m2"}
+      ]
+    },
+    {
+      "code": "OE.2.3.7.2",
+      "name": "Encofrado y desencofrado normal en columnas",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 52.30,
+      "labor_hours_per_unit": 1.6,
+      "components": {"mano_obra_pen": 30.10, "materiales_pen": 20.20, "equipos_pen": 2.00},
+      "norm_reference": "Norma Técnica de Metrados — Encofrado y desencofrado (código a validar)",
+      "aliases": ["encof. columnas", "encofrado de columnas", "encofrado y desencofrado columnas"]
+    },
+    {
+      "code": "OE.2.3.7.3",
+      "name": "Acero corrugado fy=4200 kg/cm2 en columnas",
+      "unit": "kg",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 6.20,
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.07,
+      "components": {"mano_obra_pen": 1.40, "materiales_pen": 4.60, "equipos_pen": 0.20},
+      "norm_reference": "Norma Técnica de Metrados — Acero de refuerzo (código a validar)",
+      "aliases": ["acero columnas grado 60", "fierro columnas"]
+    },
+    {
+      "code": "OE.2.3.8.1",
+      "name": "Concreto en vigas f'c=210 kg/cm2",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 478.90,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 4.0,
+      "components": {"mano_obra_pen": 108.00, "materiales_pen": 338.20, "equipos_pen": 32.70},
+      "norm_reference": "Norma Técnica de Metrados — Concreto armado: vigas (código a validar)",
+      "aliases": ["conc. vigas fc 210", "c°a° vigas", "viga peraltada concreto"],
+      "quantity_formula": "volume_m3",
+      "applies_to": {"categories": ["Structural Framing", "OST_StructuralFraming"]},
+      "ghost_dependencies": [
+        {"code": "OE.2.3.8.2", "name": "Encofrado y desencofrado normal en vigas", "formula": "lateral_area_m2", "unit": "m2"},
+        {"code": "OE.2.3.8.3", "name": "Acero corrugado fy=4200 kg/cm2 en vigas", "formula": "volume_m3 * 100", "unit": "kg",
+         "condition": "if_rebar_not_modeled", "assumption": "Cuantía referencial 100 kg/m3 (a validar por Civil)."}
+      ]
+    },
+    {
+      "code": "OE.2.3.8.2",
+      "name": "Encofrado y desencofrado normal en vigas",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 58.40,
+      "labor_hours_per_unit": 1.8,
+      "components": {"mano_obra_pen": 33.40, "materiales_pen": 23.00, "equipos_pen": 2.00},
+      "norm_reference": "Norma Técnica de Metrados — Encofrado y desencofrado (código a validar)",
+      "aliases": ["encof. vigas", "encofrado de vigas"]
+    },
+    {
+      "code": "OE.2.3.8.3",
+      "name": "Acero corrugado fy=4200 kg/cm2 en vigas",
+      "unit": "kg",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 6.20,
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.07,
+      "components": {"mano_obra_pen": 1.40, "materiales_pen": 4.60, "equipos_pen": 0.20},
+      "norm_reference": "Norma Técnica de Metrados — Acero de refuerzo (código a validar)",
+      "aliases": ["acero vigas grado 60", "fierro vigas"]
+    },
+    {
+      "code": "OE.2.3.9.1",
+      "name": "Concreto en losa aligerada f'c=210 kg/cm2",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 470.00,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 3.8,
+      "components": {"mano_obra_pen": 100.00, "materiales_pen": 338.00, "equipos_pen": 32.00},
+      "norm_reference": "Norma Técnica de Metrados — Concreto armado: losas aligeradas (código a validar)",
+      "aliases": ["conc. losa aligerada", "c°a° aligerado", "losa aligerada h=20"],
+      "quantity_formula": "area_m2 * 0.0875",
+      "applies_to": {"categories": ["Floors", "OST_Floors"], "material_keywords": ["aligerad"]},
+      "ghost_dependencies": [
+        {"code": "OE.2.3.9.2", "name": "Encofrado y desencofrado en losa aligerada", "formula": "area_m2", "unit": "m2"},
+        {"code": "OE.2.3.9.3", "name": "Acero en losa aligerada (por cuantía)", "formula": "area_m2 * 4.5", "unit": "kg",
+         "condition": "if_rebar_not_modeled", "assumption": "Cuantía referencial 4.5 kg/m2 de losa (a validar por Civil)."},
+        {"code": "OE.2.3.9.4", "name": "Ladrillo para techo 30x30x15", "formula": "area_m2 * 8.33", "unit": "und",
+         "assumption": "8.33 ladrillos por m2 de losa aligerada en una dirección."},
+        {"code": "OE.3.3.1", "name": "Cielorraso con mezcla", "formula": "area_m2", "unit": "m2"}
+      ]
+    },
+    {
+      "code": "OE.2.3.9.2",
+      "name": "Encofrado y desencofrado en losa aligerada",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 44.80,
+      "labor_hours_per_unit": 1.2,
+      "components": {"mano_obra_pen": 24.80, "materiales_pen": 18.00, "equipos_pen": 2.00},
+      "norm_reference": "Norma Técnica de Metrados — Encofrado y desencofrado (código a validar)",
+      "aliases": ["encof. aligerado", "encofrado de techo aligerado"]
+    },
+    {
+      "code": "OE.2.3.9.3",
+      "name": "Acero corrugado fy=4200 kg/cm2 en losa aligerada",
+      "unit": "kg",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 6.20,
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.06,
+      "components": {"mano_obra_pen": 1.40, "materiales_pen": 4.60, "equipos_pen": 0.20},
+      "norm_reference": "Norma Técnica de Metrados — Acero de refuerzo (código a validar)",
+      "aliases": ["acero aligerado", "fierro losa aligerada"]
+    },
+    {
+      "code": "OE.2.3.9.4",
+      "name": "Ladrillo para techo 30x30x15",
+      "unit": "und",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 3.10,
+      "labor_hours_per_unit": 0.02,
+      "components": {"mano_obra_pen": 0.40, "materiales_pen": 2.70, "equipos_pen": 0.00},
+      "norm_reference": "Norma Técnica de Metrados — Losas aligeradas (código a validar)",
+      "aliases": ["ladrillo de techo h=15", "ladrillo hueco para aligerado"]
+    },
+    {
+      "code": "OE.2.3.10.1",
+      "name": "Concreto en placas f'c=210 kg/cm2",
+      "unit": "m3",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 490.00,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 4.5,
+      "components": {"mano_obra_pen": 115.00, "materiales_pen": 340.00, "equipos_pen": 35.00},
+      "norm_reference": "Norma Técnica de Metrados — Concreto armado: muros y placas (código a validar)",
+      "aliases": ["conc. placas", "muro de concreto armado", "placa c°a°"],
+      "quantity_formula": "volume_m3",
+      "applies_to": {"categories": ["Walls", "OST_Walls"], "material_keywords": ["concreto", "hormig"]},
+      "ghost_dependencies": [
+        {"code": "OE.2.3.10.2", "name": "Encofrado y desencofrado en placas", "formula": "lateral_area_m2", "unit": "m2"},
+        {"code": "OE.2.3.10.3", "name": "Acero en placas (por cuantía)", "formula": "volume_m3 * 90", "unit": "kg",
+         "condition": "if_rebar_not_modeled", "assumption": "Cuantía referencial 90 kg/m3 (a validar por Civil)."}
+      ]
+    },
+    {
+      "code": "OE.2.3.10.2",
+      "name": "Encofrado y desencofrado en placas",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 55.00,
+      "labor_hours_per_unit": 1.7,
+      "components": {"mano_obra_pen": 31.00, "materiales_pen": 22.00, "equipos_pen": 2.00},
+      "norm_reference": "Norma Técnica de Metrados — Encofrado y desencofrado (código a validar)",
+      "aliases": ["encof. placas", "encofrado de muros de concreto"]
+    },
+    {
+      "code": "OE.2.3.10.3",
+      "name": "Acero corrugado fy=4200 kg/cm2 en placas",
+      "unit": "kg",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 6.20,
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.07,
+      "components": {"mano_obra_pen": 1.40, "materiales_pen": 4.60, "equipos_pen": 0.20},
+      "norm_reference": "Norma Técnica de Metrados — Acero de refuerzo (código a validar)",
+      "aliases": ["acero placas", "fierro placas"]
+    },
+    {
+      "code": "OE.3.1.1",
+      "name": "Muro de ladrillo King Kong de soga",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 78.40,
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 1.4,
+      "components": {"mano_obra_pen": 32.40, "materiales_pen": 44.00, "equipos_pen": 2.00},
+      "norm_reference": "Norma Técnica de Metrados — Muros y tabiques de albañilería (código a validar)",
+      "aliases": ["muro de ladrillo kk soga", "muro albañileria ladrillo king kong", "muro ladrillo 15cm", "tabique de ladrillo"],
+      "quantity_formula": "area_m2",
+      "applies_to": {"categories": ["Walls", "OST_Walls"], "material_keywords": ["ladrillo", "king kong", "albañil"]},
+      "ghost_dependencies": [
+        {"code": "OE.3.2.1", "name": "Tarrajeo de muros interiores", "formula": "lateral_area_m2", "unit": "m2",
+         "assumption": "Tarrajeo en ambas caras del muro."},
+        {"code": "OE.3.4.1", "name": "Pintura látex en muros", "formula": "lateral_area_m2", "unit": "m2",
+         "assumption": "Pintura en ambas caras del muro."}
+      ]
+    },
+    {
+      "code": "OE.3.2.1",
+      "name": "Tarrajeo de muros interiores",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 41.80,
+      "labor_hours_per_unit": 0.9,
+      "components": {"mano_obra_pen": 26.80, "materiales_pen": 14.00, "equipos_pen": 1.00},
+      "norm_reference": "Norma Técnica de Metrados — Revoques y revestimientos (código a validar)",
+      "aliases": ["tarrajeo muros int.", "tarrajeo frotachado de muros", "revoque de muros", "tarrajeo en muros"]
+    },
+    {
+      "code": "OE.3.2.2",
+      "name": "Tarrajeo de columnas",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 46.50,
+      "labor_hours_per_unit": 1.1,
+      "components": {"mano_obra_pen": 31.50, "materiales_pen": 14.00, "equipos_pen": 1.00},
+      "norm_reference": "Norma Técnica de Metrados — Revoques y revestimientos (código a validar)",
+      "aliases": ["tarrajeo de columnas", "tarr. columnas", "revoque de columnas"]
+    },
+    {
+      "code": "OE.3.3.1",
+      "name": "Cielorraso con mezcla",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 39.20,
+      "labor_hours_per_unit": 1.0,
+      "components": {"mano_obra_pen": 25.20, "materiales_pen": 13.00, "equipos_pen": 1.00},
+      "norm_reference": "Norma Técnica de Metrados — Cielorrasos (código a validar)",
+      "aliases": ["cielo raso tarrajeado", "tarrajeo de cielorraso", "cielorraso"]
+    },
+    {
+      "code": "OE.3.4.1",
+      "name": "Pintura látex en muros",
+      "unit": "m2",
+      "source": "EJEMPLO — reemplazar por APU real (Civil)",
+      "unit_price_pen": 14.60,
+      "labor_hours_per_unit": 0.25,
+      "components": {"mano_obra_pen": 7.60, "materiales_pen": 6.50, "equipos_pen": 0.50},
+      "norm_reference": "Norma Técnica de Metrados — Pinturas (código a validar)",
+      "aliases": ["pintura latex 2 manos muros", "pint. muros int.", "pintado de muros"]
+    }
+  ]
+}

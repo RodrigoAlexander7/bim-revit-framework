@@ -1,0 +1,51 @@
+description,unit,code
+"Excavacion manual de zanjas p/zapatas",m3,OE.2.1.1
+"EXCAV. MANUAL TERRENO NORMAL ZAPATAS",m3,OE.2.1.1
+"Excavación para cimentación de zapatas",m3,OE.2.1.1
+"Eliminacion material excedente c/volquete",m3,OE.2.1.2
+"Elim. de desmonte D=5km",m3,OE.2.1.2
+"Acarreo y eliminación de material excedente",m3,OE.2.1.2
+"Concreto f'c=210 kg/cm2 en zapatas",m3,OE.2.3.1.1
+"C°A° ZAPATAS FC=210",m3,OE.2.3.1.1
+"Zapatas: concreto 210",m3,OE.2.3.1.1
+"Acero corrugado zapatas fy=4200",kg,OE.2.3.1.3
+"ZAPATAS ACERO GRADO 60",kg,OE.2.3.1.3
+"Concreto columnas f'c=210",m3,OE.2.3.7.1
+"COLUMNAS: CONCRETO F'C=210 KG/CM2",m3,OE.2.3.7.1
+"Conc. en columnas 210",m3,OE.2.3.7.1
+"Columnas - concreto premezclado 210",m3,OE.2.3.7.1
+"Encofrado y desencofrado de columnas",m2,OE.2.3.7.2
+"COLUMNAS: ENCOFRADO Y DESENCOFRADO",m2,OE.2.3.7.2
+"Encof./desencof. columnas",m2,OE.2.3.7.2
+"Acero fy=4200 en columnas",kg,OE.2.3.7.3
+"COLUMNAS: ACERO CORRUGADO GRADO 60",kg,OE.2.3.7.3
+"Concreto vigas f'c=210 kg/cm2",m3,OE.2.3.8.1
+"VIGAS: CONCRETO FC 210",m3,OE.2.3.8.1
+"Conc. vigas peraltadas",m3,OE.2.3.8.1
+"Encofrado y desencofrado vigas",m2,OE.2.3.8.2
+"VIGAS: ENCOFRADO",m2,OE.2.3.8.2
+"Acero corrugado en vigas",kg,OE.2.3.8.3
+"VIGAS ACERO FY 4200",kg,OE.2.3.8.3
+"Losa aligerada: concreto f'c 210 (h=20cm)",m3,OE.2.3.9.1
+"CONCRETO EN TECHO ALIGERADO",m3,OE.2.3.9.1
+"Encofrado techo aligerado",m2,OE.2.3.9.2
+"LOSA ALIGERADA: ENCOFRADO Y DESENCOFRADO",m2,OE.2.3.9.2
+"Acero en losa aligerada",kg,OE.2.3.9.3
+"Ladrillo hueco 30x30x15 para techo",und,OE.2.3.9.4
+"LADRILLO DE ARCILLA PARA TECHO H=15",und,OE.2.3.9.4
+"Placas: concreto f'c=210",m3,OE.2.3.10.1
+"MUROS DE CONCRETO ARMADO (PLACAS) FC 210",m3,OE.2.3.10.1
+"Encofrado de placas",m2,OE.2.3.10.2
+"Acero corrugado placas grado 60",kg,OE.2.3.10.3
+"Muro de ladrillo K.K. 18 huecos aparejo soga",m2,OE.3.1.1
+"MURO LADRILLO KING KONG DE SOGA MEZCLA 1:5",m2,OE.3.1.1
+"Muros de albañilería de soga",m2,OE.3.1.1
+"Tarrajeo interior de muros mezcla 1:5",m2,OE.3.2.1
+"TARRAJEO FROTACHADO MUROS INTERIORES",m2,OE.3.2.1
+"Revoques: tarrajeo en muros",m2,OE.3.2.1
+"Tarrajeo en columnas",m2,OE.3.2.2
+"TARRAJEO DE COLUMNAS E=1.5CM",m2,OE.3.2.2
+"Cielo raso con mezcla 1:5",m2,OE.3.3.1
+"CIELORRASO TARRAJEADO",m2,OE.3.3.1
+"Pintura látex 2 manos en muros interiores",m2,OE.3.4.1
+"PINTURA DE MUROS LATEX",m2,OE.3.4.1
