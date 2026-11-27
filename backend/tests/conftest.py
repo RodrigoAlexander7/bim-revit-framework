@@ -1,10 +1,17 @@
+import os
+import tempfile
 from pathlib import Path
 
-import pytest
+# Antes de importar la API: estado en una carpeta temporal y sin IA real.
+os.environ["KIPUBIM_DATA_DIR"] = tempfile.mkdtemp(prefix="kipubim-test-")
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["KIPUBIM_WEB_DIST"] = tempfile.mkdtemp(prefix="kipubim-web-")
 
-from kipubim.catalog import load_catalog
-from kipubim.classifier import PartidaClassifier
-from kipubim.models import SyncPayload
+import pytest  # noqa: E402
+
+from kipubim.catalog import load_catalog  # noqa: E402
+from kipubim.classifier import PartidaClassifier  # noqa: E402
+from kipubim.models import SyncPayload  # noqa: E402
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 

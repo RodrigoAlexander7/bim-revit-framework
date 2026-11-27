@@ -24,6 +24,14 @@ QUANTITY_TOLERANCE_PCT = 5.0
 DUPLICATE_IOU = 0.90
 MATCH_2D3D_IOU = 0.50
 GEOMETRY_TOLERANCE_PCT = 3.0
+# Qué medida del plano se compara con el modelo en cada categoría. La altura de los muros
+# en 2D es un parámetro del usuario (entrepiso), así que en muros solo se compara el largo;
+# en columnas, la presencia y la posición (IoU en planta).
+CAD_COMPARED_FIELDS: dict[str, tuple[str, ...]] = {
+    "Walls": ("length_m",),
+    "Floors": ("area_m2",),
+    "Structural Columns": (),
+}
 
 _SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 
@@ -385,7 +393,7 @@ class Auditor:
                 continue
             best, iou = max(candidates, key=lambda t: t[1])
             matched_bim.add(best.element_id)
-            for field in ("length_m", "area_m2"):
+            for field in CAD_COMPARED_FIELDS.get(c.category, ("length_m", "area_m2")):
                 v2d = getattr(c.geometry, field)
                 v3d = getattr(best.geometry, field)
                 if v2d is None or v3d is None:
