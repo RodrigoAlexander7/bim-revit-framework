@@ -17,8 +17,8 @@ Excel → JSON usa esos valores internos.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 ARCHIVO = "kipubim_datos.xlsx"
 
@@ -145,7 +145,7 @@ class Columna:
         return f"{self.encabezado} *" if self.obligatoria else self.encabezado
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)  # se compara por identidad (y sirve de clave de dict)
 class Hoja:
     nombre: str
     dueno: str
@@ -278,6 +278,9 @@ MAPEO = Hoja(
                 "elemento.", tipo="codigo", obligatoria=True, ancho=16),
         Columna("Se mide por", "base", "Con qué medida del elemento se calcula el metrado.",
                 tipo="lista", lista="bases", obligatoria=True, ancho=22),
+        Columna("Factor", "factor", "Casi siempre vacío (= 1). Úsalo cuando el metrado no es "
+                "la medida tal cual. Ej.: concreto de losa aligerada h=20 = área × 0.0875 "
+                "m3/m2, entonces 0.0875.", tipo="numero", minimo=0, formato="0.0000", ancho=9),
         Columna("Notas", "notas", "Opcional.", ancho=36),
     ],
     ejemplo={

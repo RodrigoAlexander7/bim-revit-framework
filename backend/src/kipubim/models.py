@@ -311,3 +311,146 @@ class ContrastTable(BaseModel):
     total_diff_pct: float | None
     unmatched_control_rows: list[PreliminaryLine]
     assumptions: list[str]
+
+
+# --------------------------------------------------------------------------- #
+# Proyectos (un entorno separado por edificio)
+# --------------------------------------------------------------------------- #
+
+PROJECT_ID_PATTERN = r"^[a-z0-9][a-z0-9-]{1,62}$"
+
+
+class ProjectCreate(BaseModel):
+    project_id: str = Field(pattern=PROJECT_ID_PATTERN)
+    name: str = Field(min_length=1, max_length=120)
+    description: str = ""
+
+
+class ProjectSummary(BaseModel):
+    project_id: str
+    name: str
+    description: str = ""
+    created_at: str
+    updated_at: str
+    versions: list[str]
+    latest_total_pen: Decimal | None = None
+    cad_levels: list[str] = Field(default_factory=list)
+    has_preliminary: bool = False
+    has_control: bool = False
+
+
+# --------------------------------------------------------------------------- #
+# 5. Escenarios (Ingeniería de valor) y datos del equipo
+# --------------------------------------------------------------------------- #
+
+ALL_CODES = "TODAS"
+PriceComponent = Literal["unit_price", "mano_obra_pen", "materiales_pen", "equipos_pen"]
+
+
+class Scenario(BaseModel):
+    """Escenario what-if. Se aplica sobre los precios del catálogo; la IA no interviene."""
+
+    id: str
+    name: str
+    kind: Literal["price_change", "alternative"]
+    part_code: str  # código del catálogo o "TODAS"
+    component: PriceComponent | None = None
+    change_pct: float | None = None
+    alternative_code: str | None = None
+    assumption: str = ""
+    source: str = ""
+
+
+class ScenarioLine(BaseModel):
+    code: str
+    name: str
+    unit: str
+    quantity: Decimal
+    unit_price_before_pen: Decimal
+    unit_price_after_pen: Decimal
+    subtotal_before_pen: Decimal
+    subtotal_after_pen: Decimal
+    labor_hours_before: float
+    labor_hours_after: float
+    waste_quantity_before: float
+    waste_quantity_after: float
+    replaced_by: str | None = None
+
+
+class ScenarioResult(BaseModel):
+    scenario: Scenario
+    project_id: str
+    version: str
+    total_before_pen: Decimal
+    total_after_pen: Decimal
+    delta_pen: Decimal
+    delta_pct: float | None
+    labor_hours_before: float
+    labor_hours_after: float
+    crew_days_before: float
+    crew_days_after: float
+    lines: list[ScenarioLine]
+    warnings: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+
+
+class Kpi(BaseModel):
+    name: str
+    measures: str
+    how: str
+    unit: str | None = None
+    source: str
+
+
+class Assumption(BaseModel):
+    name: str
+    value: float
+    unit: str
+    source: str
+
+
+class SeededError(BaseModel):
+    """Error sembrado a propósito y la respuesta esperada (se usa como prueba automática)."""
+
+    id: str
+    version: str
+    type: str
+    where: str
+    element_id: str | None = None
+    layer: str | None = None
+    part_code: str | None = None
+    description: str
+    expected: str
+    expected_impact_pen: Decimal | None = None
+    calculation: str | None = None
+
+
+class LabeledDescription(BaseModel):
+    description: str
+    unit: str | None = None
+    code: str
+
+
+class TeamData(BaseModel):
+    """Todo lo que el equipo llena en el Google Sheets, ya convertido y validado."""
+
+    source_file: str
+    catalog: list[APU] = Field(default_factory=list)
+    labeled_descriptions: list[LabeledDescription] = Field(default_factory=list)
+    scenarios: list[Scenario] = Field(default_factory=list)
+    kpis: list[Kpi] = Field(default_factory=list)
+    no_bim_assumptions: list[Assumption] = Field(default_factory=list)
+    seeded_errors: list[SeededError] = Field(default_factory=list)
+
+
+class NoBimEstimate(BaseModel):
+    """Costo de corregir en obra lo que la auditoría detectó antes de construir."""
+
+    project_id: str
+    version: str
+    detected_impact_pen: Decimal
+    alerts_counted: int
+    rework_factor: float | None
+    cost_in_field_pen: Decimal | None
+    savings_pen: Decimal | None
+    assumptions: list[str]

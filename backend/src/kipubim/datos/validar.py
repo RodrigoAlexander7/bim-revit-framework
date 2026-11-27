@@ -1,12 +1,13 @@
 """
 Revisa el libro de datos del equipo y explica los problemas en español.
 
-Uso:
-    uv run --no-project --with openpyxl python tools/validar.py [archivo.xlsx ...]
+Uso (desde backend/):
+    uv run kipubim-validar [archivo.xlsx ...]
 
 Flujo con Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx), y
 correr este script sobre el archivo descargado (el nombre no importa). Sin
-argumentos revisa todos los .xlsx de la carpeta entregas/.
+argumentos revisa todos los .xlsx de la carpeta datos/entregas/. La Web App
+usa la misma validación al subir el libro (POST /api/v1/team-data).
 
 Los mensajes salen agrupados por pestaña, con su responsable, para que se
 puedan reenviar tal cual a cada persona.
@@ -23,11 +24,13 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO
 
 from openpyxl import load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
-import formato as F
+from . import ENTREGAS
+from . import formato as F
 
 Fila = dict[str, object]
 GENERAL = "General"
@@ -73,10 +76,30 @@ class Reporte:
     def total_avisos(self) -> int:
         return sum(len(m.avisos) for m in self.por_hoja.values())
 
+    def _ordenadas(self) -> list[str]:
+        orden = [GENERAL] + [h.nombre for h in F.HOJAS]
+        return sorted(self.por_hoja, key=lambda h: orden.index(h) if h in orden else 99)
+
+    def como_dict(self) -> dict:
+        """Reporte serializable (lo muestra la Web App)."""
+        duenos = {h.nombre: h.dueno for h in F.HOJAS}
+        return {
+            "total_errores": self.total_errores,
+            "total_avisos": self.total_avisos,
+            "pestanas": [
+                {
+                    "pestana": hoja,
+                    "responsable": duenos.get(hoja),
+                    "errores": [t for _, t in sorted(self.por_hoja[hoja].errores)],
+                    "avisos": [t for _, t in sorted(self.por_hoja[hoja].avisos)],
+                }
+                for hoja in self._ordenadas()
+            ],
+        }
+
     def imprimir(self) -> None:
         duenos = {h.nombre: h.dueno for h in F.HOJAS}
-        orden = [GENERAL] + [h.nombre for h in F.HOJAS]
-        for hoja in sorted(self.por_hoja, key=lambda h: orden.index(h) if h in orden else 99):
+        for hoja in self._ordenadas():
             m = self.por_hoja[hoja]
             responsable = f"  ({duenos[hoja]})" if hoja in duenos else ""
             print(f"\n━━ {hoja}{responsable}")
@@ -290,11 +313,13 @@ def revisar_mapeo(wb, rep: Reporte, catalogo: Catalogo) -> None:
                       hoja.col("partida"))
         # El motor guarda una sola fórmula de metrado por partida.
         if partida is not None and f["base"] is not None:
-            previa = base_de_partida.setdefault(partida, (f["base"], n))
-            if previa[0] != f["base"]:
-                rep.error(hoja.nombre, f"la partida {partida} ya se mide por «{previa[0]}» en "
-                          f"la fila {previa[1]}. Una partida solo puede medirse de una forma.",
-                          n, hoja.col("base"))
+            medida = (f["base"], f["factor"] if isinstance(f["factor"], float) else 1.0)
+            previa = base_de_partida.setdefault(partida, (medida, n))
+            if previa[0] != medida:
+                (base, factor), fila = previa
+                rep.error(hoja.nombre, f"la partida {partida} ya se mide por «{base}» × "
+                          f"{factor:g} en la fila {fila}. Una partida solo puede medirse de "
+                          "una forma.", n, hoja.col("base"))
         if f["categoria"] is not None and f["filtro"] is None:
             sin_filtro.setdefault(f["categoria"], n)
     for n, f in filas:
@@ -397,9 +422,9 @@ def revisar_presupuesto(wb, hoja: F.Hoja, rep: Reporte, catalogo: Catalogo) -> N
 
 
 # ---------------------------------------------------------------------------
-def validar(ruta: Path) -> Reporte:
+def validar(fuente: Path | BinaryIO) -> Reporte:
     rep = Reporte()
-    wb = load_workbook(ruta)
+    wb = load_workbook(fuente)
     conocidas = {h.nombre for h in F.HOJAS} | {F.HOJA_LEEME, F.HOJA_LISTAS}
     for nombre in wb.sheetnames:
         if nombre not in conocidas:
@@ -419,7 +444,7 @@ def validar(ruta: Path) -> Reporte:
 
 
 def main() -> int:
-    rutas = [Path(a) for a in sys.argv[1:]] or [Path("entregas")]
+    rutas = [Path(a) for a in sys.argv[1:]] or [ENTREGAS]
     archivos: list[Path] = []
     for r in rutas:
         if not r.exists():

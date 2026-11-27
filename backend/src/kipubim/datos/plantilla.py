@@ -1,16 +1,16 @@
 """
-Genera el libro de datos vacío (kipubim_datos.xlsx) a partir de tools/formato.py.
+Genera el libro de datos vacío (kipubim_datos.xlsx) a partir de formato.py.
 
-Uso:
-    uv run --no-project --with openpyxl python tools/generar_plantillas.py [carpeta]
+Uso (desde backend/):
+    uv run kipubim-plantilla [carpeta]
 
-Por defecto escribe en plantillas/. El archivo se sube una sola vez a Google
+Por defecto escribe en datos/plantillas/. El archivo se sube una sola vez a Google
 Sheets y desde ahí lo edita todo el equipo. Vuelve a generarlo solo si cambias
 formato.py ANTES de subirlo; después, los cambios de estructura se hacen a mano
 en Sheets (y también en formato.py, para que el validador siga coincidiendo).
 
 No lleva bloqueo de hojas: Google Sheets no lo respeta igual que Excel. Las
-protecciones se configuran en Sheets (ver guias/README.md).
+protecciones se configuran en Sheets (ver docs/equipo/README.md).
 """
 
 from __future__ import annotations
@@ -23,9 +23,9 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
-from openpyxl.worksheet.worksheet import Worksheet
 
-import formato as F
+from . import PLANTILLAS
+from . import formato as F
 
 FUENTE = "Arial"
 COLOR_ENCABEZADO = "1F4E5F"
@@ -267,7 +267,8 @@ def crear_leeme(wb: Workbook) -> None:
 
 
 # ---------------------------------------------------------------------------
-def generar(destino: Path) -> Path:
+def libro_vacio() -> Workbook:
+    """El libro en memoria, sin datos (lo usan también los mocks y los tests)."""
     wb = Workbook()
     wb.remove(wb.active)
     rangos = crear_listas(wb)
@@ -278,13 +279,30 @@ def generar(destino: Path) -> Path:
     actual = wb.sheetnames.index(F.HOJA_LISTAS)
     wb.move_sheet(F.HOJA_LISTAS, offset=len(wb.sheetnames) - 1 - actual)
     wb.active = 0
+    return wb
+
+
+def escribir_filas(wb: Workbook, hoja: F.Hoja, filas: list[dict[str, object]]) -> None:
+    """Escribe filas (clave de columna → valor) desde la fila 3, respetando el formato."""
+    ws = wb[hoja.nombre]
+    claves = [c.clave for c in hoja.columnas]
+    for n, fila in enumerate(filas, start=F.PRIMERA_FILA):
+        for clave, valor in fila.items():
+            if clave not in claves:
+                raise KeyError(f"{hoja.nombre}: la columna {clave!r} no existe")
+            if hoja.col(clave).tipo == "formula":
+                continue
+            ws.cell(row=n, column=claves.index(clave) + 1, value=valor)
+
+
+def generar(destino: Path) -> Path:
     ruta = destino / F.ARCHIVO
-    wb.save(ruta)
+    libro_vacio().save(ruta)
     return ruta
 
 
 def main() -> None:
-    destino = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("plantillas")
+    destino = Path(sys.argv[1]) if len(sys.argv) > 1 else PLANTILLAS
     if destino.resolve().name == "entregas":
         sys.exit("No generes el libro sobre entregas/: sobrescribirías lo del equipo.")
     destino.mkdir(parents=True, exist_ok=True)

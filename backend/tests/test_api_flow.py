@@ -4,9 +4,8 @@ import json
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
-
 from conftest import SAMPLES
+from fastapi.testclient import TestClient
 
 PID = "edificio-arequipa-01"
 
