@@ -80,6 +80,12 @@ def evaluate(
         raise ScenarioError("falta el porcentaje de variación")
 
     quantities = budget.quantity_by_code()
+    # Mismo redondeo que el motor: por línea del presupuesto, luego se suma por partida.
+    before_by_code: dict[str, Decimal] = {}
+    lines_by_code: dict[str, list[Decimal]] = {}
+    for ln in budget.lines:
+        before_by_code[ln.code] = before_by_code.get(ln.code, ZERO) + ln.subtotal_pen
+        lines_by_code.setdefault(ln.code, []).append(ln.quantity)
     lines: list[ScenarioLine] = []
     total_before = total_after = ZERO
     hh_before = hh_after = 0.0
@@ -87,7 +93,7 @@ def evaluate(
     for code in sorted(quantities):
         apu = catalog.get(code)
         qty = quantities[code]
-        before = money(qty * apu.unit_price_pen)
+        before = before_by_code[code]
         target = apu
         price_after = apu.unit_price_pen
         if _applies(code, scenario):
@@ -98,7 +104,8 @@ def evaluate(
                 if (scenario.component not in (None, "unit_price")
                         and price_after == apu.unit_price_pen and scenario.change_pct):
                     no_breakdown.append(code)
-        after = money(qty * price_after)
+        after = (before if price_after == apu.unit_price_pen
+                 else sum((money(q * price_after) for q in lines_by_code[code]), ZERO))
         hb = float(qty) * apu.labor_hours_per_unit
         ha = float(qty) * target.labor_hours_per_unit
         total_before += before

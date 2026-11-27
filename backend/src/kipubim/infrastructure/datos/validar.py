@@ -400,7 +400,6 @@ def revisar_presupuesto(wb, hoja: F.Hoja, rep: Reporte, catalogo: Catalogo) -> N
     vistos: dict[object, int] = {}
     for n, f in filas:
         cod = f["codigo"]
-        # En el preliminar un código raro puede ser parte de la prueba: solo aviso.
         en_catalogo(cod, hoja, n, "codigo", catalogo, rep, grave=es_control)
         partida = catalogo.get(str(cod))
         if partida:
@@ -439,7 +438,9 @@ def validar(fuente: Path | BinaryIO) -> Reporte:
     leer(wb, F.KPIS, rep)
     leer(wb, F.NO_BIM, rep)
     revisar_presupuesto(wb, F.CONTROL, rep, catalogo)
-    revisar_presupuesto(wb, F.PRELIMINAR, rep, catalogo)
+    # El preliminar es texto libre a propósito: solo reglas genéricas (descripción y metrado).
+    if not leer(wb, F.PRELIMINAR, rep):
+        rep.aviso(F.PRELIMINAR.nombre, "no tiene partidas todavía.")
     return rep
 
 

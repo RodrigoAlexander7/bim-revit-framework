@@ -476,13 +476,40 @@ CONTROL = Hoja(
     columnas=_columnas_presupuesto(),
     ejemplo=EJEMPLO_PRESUPUESTO,
 )
+def _parcial() -> Columna:
+    return Columna("Parcial (S/)", "parcial", "Se calcula solo: metrado × precio unitario.",
+                   tipo="formula", formato=FMT_SOLES, ancho=14,
+                   formula=lambda f, c: (
+                       f'=IF(OR({c("metrado")}{f}="",{c("precio")}{f}=""),"",'
+                       f'{c("metrado")}{f}*{c("precio")}{f})'))
+
+
+# El preliminar imita el Excel de un proyectista: texto libre, abreviaturas y unidades
+# como vengan. Por eso NO usa listas desplegables: la IA es la que debe reconocer cada
+# línea (y el ingeniero confirmar las dudosas).
 PRELIMINAR = Hoja(
     nombre="Presupuesto preliminar",
     dueno="por definir",
-    descripcion="Presupuesto preliminar con omisiones controladas (las de la pestaña "
-    "Errores sembrados). Es lo que el sistema audita en la demo.",
-    columnas=_columnas_presupuesto(),
-    ejemplo=EJEMPLO_PRESUPUESTO,
+    descripcion="Presupuesto preliminar tal como lo haría un proyectista (texto libre), con "
+    "omisiones controladas (las de la pestaña Errores sembrados). Es lo que el sistema "
+    "audita en la demo.",
+    columnas=[
+        Columna("Ítem", "item", "Numeración propia del presupuesto (01.02, 03.01…). Opcional.",
+                ancho=10),
+        Columna("Descripción", "descripcion", "Tal como la escribiría el proyectista: "
+                "abreviaturas incluidas (ej. «Conc. col. f'c 210»).", obligatoria=True,
+                ancho=46),
+        Columna("Unidad", "unidad", "Tal como venga (m3, M3, m²…).", ancho=9),
+        Columna("Metrado", "metrado", "Cantidad total. (En la fila de ejemplo va vacío a "
+                "propósito, para que el sistema no la cuente.)", tipo="numero",
+                obligatoria=True, minimo=0, formato=FMT_DECIMAL, ancho=12),
+        Columna("Precio unitario (S/)", "precio", "Precio por unidad.", tipo="numero",
+                minimo=0, formato=FMT_SOLES, ancho=14),
+        _parcial(),
+        Columna("Notas", "notas", "Opcional (ej. «omitido a propósito: ERR-03»).", ancho=34),
+    ],
+    ejemplo={"item": "02.05", "descripcion": "EJEMPLO — Conc. col. f'c 210", "unidad": "M3",
+             "precio": 485.60},
 )
 
 # ---------------------------------------------------------------------------

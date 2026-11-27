@@ -24,16 +24,22 @@ Cambio v1 → v2: el muro #8492 se extiende de 6.20 m a 8.00 m y se agrega la co
 from __future__ import annotations
 
 import copy
+import csv
 import json
 from decimal import Decimal
 from pathlib import Path
 
+import ezdxf
 from openpyxl import Workbook
 
 from kipubim.domain.classifier import PartidaClassifier
 from kipubim.domain.engine import CostEngine
 from kipubim.domain.models import SyncPayload
 from kipubim.infrastructure.catalog_file import load_catalog
+from kipubim.infrastructure.datos import formato as F
+from kipubim.infrastructure.datos.exportar import filas_catalogo
+from kipubim.infrastructure.datos.plantilla import escribir_filas, libro_vacio
+from kipubim.infrastructure.labeled_file import DEFAULT_LABELED
 
 OUT = Path(__file__).resolve().parents[1] / "samples"
 PROJECT = "edificio-arequipa-01"
@@ -188,6 +194,135 @@ def build_cad(v1: dict) -> dict:
     return {"project_id": PROJECT, "version": "v1", "source": "dxf_web", "elements": els}
 
 
+def _rect(msp, layer: str, x0: float, y0: float, x1: float, y1: float) -> None:
+    msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], close=True,
+                       dxfattribs={"layer": layer})
+
+
+def write_dxf(path: Path, v1: dict) -> None:
+    """Plano real (DXF) del Nivel 2, coherente con v1 y con los mismos errores que cad_v1."""
+    doc = ezdxf.new("R2013", setup=True)
+    doc.header["$INSUNITS"] = 6  # metros
+    for name, color in (("MUROS", 1), ("COLUMNAS", 5), ("LOSAS", 8), ("COTAS", 2)):
+        doc.layers.add(name, color=color)
+    msp = doc.modelspace()
+    for e in v1["elements"]:
+        if e["level"] != "Nivel 2" or e["element_id"] == "3108":
+            continue
+        (x0, y0, _), (x1, y1, _) = e["geometry"]["bbox_min"], e["geometry"]["bbox_max"]
+        if e["category"] == "Walls":
+            if e["element_id"] == "8492":  # desfase sembrado: 6.00 m en el plano
+                x1 = x0 + 6.0
+            _rect(msp, "MUROS", x0, y0, x1, y1)
+        elif e["category"] == "Structural Columns":
+            _rect(msp, "COLUMNAS", x0, y0, x1, y1)
+        elif e["category"] == "Floors":
+            _rect(msp, "LOSAS", x0, y0, x1, y1)
+    _rect(msp, "MUROS", 6.0, 1.0, 6.15, 3.5)  # muro que no existe en el modelo 3D
+    msp.add_text("PLANTA NIVEL 2 — caso de prueba sintético", height=0.25,
+                 dxfattribs={"layer": "COTAS"}).set_placement((0, -1))
+    doc.saveas(path)
+
+
+def write_dxf_with_errors(path: Path) -> None:
+    """Plano «mal dibujado» para practicar el revisor (kipubim-dxf / KIPUREVISAR)."""
+    doc = ezdxf.new("R2013", setup=True)
+    doc.header["$INSUNITS"] = 4  # milímetros (se convierte, con aviso)
+    doc.layers.add("Muros")      # nombre no exacto (aviso)
+    doc.layers.add("COLUMNAS")
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (5000, 0), (5000, 150)], close=False,
+                       dxfattribs={"layer": "Muros"})                     # abierta
+    msp.add_line((0, 1000), (4000, 1000), dxfattribs={"layer": "Muros"})  # línea suelta
+    msp.add_lwpolyline([(0, 2000), (3000, 2000), (3000, 3500), (1500, 3500), (1500, 2150),
+                        (0, 2150)], close=True, dxfattribs={"layer": "Muros"})  # muro en L
+    block = doc.blocks.new("COL40")
+    block.add_lwpolyline([(0, 0), (400, 0), (400, 400), (0, 400)], close=True)
+    msp.add_blockref("COL40", (6000, 0), dxfattribs={"layer": "COLUMNAS"})  # bloque
+    _rect(msp, "COLUMNAS", 8000, 0, 8400, 400)                               # correcta
+    doc.saveas(path)
+
+
+def write_team_workbook(path: Path, catalog, control: list[tuple], preliminary: list[tuple]) -> None:
+    """Libro del equipo lleno con datos de EJEMPLO (lo que el equipo hará en Google Sheets)."""
+    wb = libro_vacio()
+    rows = filas_catalogo(list(catalog.apus.values()))
+    # Partida extra para poder simular una alternativa constructiva (muro de bloque).
+    rows[F.APUS].append({
+        "codigo": "OE.3.1.2", "nombre": "Muro de bloque de concreto 15x20x40 (alternativa)",
+        "unidad": "m2", "mano_obra": 24.0, "materiales": 38.5, "equipos": 1.2, "merma": 4,
+        "hh": 0.9, "fuente": "EJEMPLO — reemplazar por APU real (Civil)", "fecha": "nov-2026",
+        "alias": "muro de bloquetas; bloque de concreto"})
+    for hoja, filas in rows.items():
+        escribir_filas(wb, hoja, filas)
+    with open(DEFAULT_LABELED, encoding="utf-8", newline="") as fh:
+        escribir_filas(wb, F.DESCRIPCIONES, [
+            {"descripcion": r["description"], "unidad": r["unit"] or None, "codigo": r["code"]}
+            for r in csv.DictReader(fh)])
+    escribir_filas(wb, F.ERRORES, [
+        {"id": "ERR-01", "version": "v1", "tipo": "Duplicidad", "donde": "Modelo Revit",
+         "element_id": 3108, "descripcion": "Columna duplicada sobre la #3008 (Nivel 2)",
+         "esperado": "Alerta de elemento duplicado en el mismo volumen"},
+        {"id": "ERR-02", "version": "v1", "tipo": "Familia o capa mal nombrada",
+         "donde": "Modelo Revit", "element_id": 5001, "partida": "OE.2.3.7.1",
+         "descripcion": "Columna modelada como Modelo genérico «Col_C2_30x50»",
+         "esperado": "La IA la clasifica como concreto en columnas, con su % de confianza"},
+        {"id": "ERR-03", "version": "v1", "tipo": "Partida fantasma",
+         "donde": "Presupuesto Excel", "partida": "OE.3.2.1",
+         "descripcion": "El Excel preliminar no incluye el tarrajeo de muros",
+         "esperado": "Alerta de partida fantasma: tarrajeo en ambas caras de los muros"},
+        {"id": "ERR-04", "version": "v1", "tipo": "Partida fantasma",
+         "donde": "Presupuesto Excel", "partida": "OE.2.3.7.2",
+         "descripcion": "El Excel preliminar no incluye el encofrado de columnas",
+         "esperado": "Alerta de partida fantasma (encofrado de columnas)"},
+        {"id": "ERR-05", "version": "v1", "tipo": "Duplicidad", "donde": "Presupuesto Excel",
+         "partida": "OE.2.3.8.1", "descripcion": "Concreto de vigas cobrado dos veces",
+         "esperado": "Alerta de partida cobrada dos veces"},
+        {"id": "ERR-06", "version": "v1", "tipo": "Desfase 2D/3D", "donde": "Plano DXF",
+         "element_id": 8492, "capa": "MUROS",
+         "descripcion": "En el plano el muro #8492 mide 6.00 m; en el modelo 6.20 m",
+         "esperado": "Desfase 2D/3D de largo en el muro #8492"},
+        {"id": "ERR-07", "version": "v1", "tipo": "Desfase 2D/3D", "donde": "Plano DXF",
+         "capa": "MUROS", "descripcion": "Muro dibujado en el plano que no está en el modelo",
+         "esperado": "Elemento del plano sin equivalente en el modelo 3D"},
+    ])
+    escribir_filas(wb, F.ESCENARIOS, [
+        {"id": "ESC-01", "nombre": "Alza general de materiales", "tipo": "Variación de precio",
+         "partida": "TODAS", "componente": "Materiales", "variacion": 8,
+         "supuesto": "EJEMPLO — inflación de insumos de construcción en el periodo de obra",
+         "fuente": "EJEMPLO — reemplazar por índice INEI / boletín"},
+        {"id": "ESC-02", "nombre": "Alza del acero en columnas", "tipo": "Variación de precio",
+         "partida": "OE.2.3.7.3", "componente": "Materiales", "variacion": 15,
+         "supuesto": "EJEMPLO — alza del acero corrugado",
+         "fuente": "EJEMPLO — reemplazar por cotización"},
+        {"id": "ESC-03", "nombre": "Muro de bloque en lugar de ladrillo",
+         "tipo": "Alternativa constructiva", "partida": "OE.3.1.1", "alternativa": "OE.3.1.2",
+         "supuesto": "EJEMPLO — mismo metrado de muro, otro sistema constructivo",
+         "fuente": "EJEMPLO — APU de la alternativa (Civil)"},
+    ])
+    escribir_filas(wb, F.KPIS, [
+        {"kpi": "Tiempo de auditoría", "que_mide": "Horas para revisar el presupuesto",
+         "calculo": "Horas de revisión manual menos horas con KipuBIM", "unidad": "horas",
+         "fuente": "EJEMPLO — medición del equipo"},
+        {"kpi": "Impacto detectado", "que_mide": "Soles en omisiones y duplicidades",
+         "calculo": "Suma del impacto de las alertas de la auditoría", "unidad": "S/",
+         "fuente": "Motor determinista"},
+    ])
+    escribir_filas(wb, F.NO_BIM, [
+        {"supuesto": "Recargo por corregir un error de metrado como adenda en obra",
+         "valor": 1.5, "unidad": "veces el costo original",
+         "fuente": "EJEMPLO — reemplazar por un dato con fuente"}])
+    escribir_filas(wb, F.CONTROL, [
+        {"codigo": code, "descripcion": name, "unidad": unit, "metrado": float(q),
+         "precio": float(pu)}
+        for _, name, unit, q, pu, code in control])
+    escribir_filas(wb, F.PRELIMINAR, [
+        {"item": r[0], "descripcion": r[1], "unidad": r[2], "metrado": float(r[3]),
+         "precio": float(r[4])}
+        for r in preliminary if len(r) == 5])
+    wb.save(path)
+
+
 def write_xlsx(path: Path, title: str, rows: list[tuple]) -> None:
     wb = Workbook()
     ws = wb.active
@@ -260,6 +395,12 @@ def main() -> None:
         for i, code in enumerate(sorted(q), start=1)
     ]
     write_xlsx(OUT / "control_sintetico.xlsx", "PRESUPUESTO DE CONTROL (SINTÉTICO, NO S10 REAL)", control)
+
+    write_dxf(OUT / "plano_nivel2.dxf", v1)
+    write_dxf_with_errors(OUT / "plano_con_errores.dxf")
+    write_team_workbook(OUT / "kipubim_datos_ejemplo.xlsx", catalog,
+                        [(*c, code) for c, code in zip(control, sorted(q), strict=True)],
+                        preliminary)
     print(f"Muestras escritas en {OUT}")
     print(f"Total v1 calculado: S/ {budget.total_cost_pen:,}")
 
