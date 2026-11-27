@@ -37,3 +37,4 @@ flowchart LR
 | [guion-video-fase1.md](./guion-video-fase1.md) | Estructura, guion (≤ 2:50 min) y checklist de admisibilidad para el video de inscripción. |
 | [guion-demo.md](./guion-demo.md) | Coreografía de la demostración en vivo (4 minutos) para el Full Day. |
 | [Bases oficiales](../bases/bases-hackathon-bim-ia-unsa-2026.pdf) | Documento oficial de la Hackathon BIM + IA UNSA 2026. |
+| [backend/README.md](../backend/README.md) | Backend Python: motor determinista, clasificador con confianza medible, auditoría, Budget Diff y API. |

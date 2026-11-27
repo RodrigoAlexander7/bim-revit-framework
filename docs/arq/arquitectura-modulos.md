@@ -24,9 +24,28 @@ El sistema cruza automáticamente las cantidades del plano 2D (`DXF`/AutoCAD), e
 2. **Desfases 2D/3D:** diferencias de medidas, áreas o volúmenes entre el plano 2D, el modelo 3D y el presupuesto preliminar.
 3. **Partidas Fantasma:** partidas constructivas dependientes que normalmente **no se modelan en 3D** (como encofrados, curado, tarrajeos, mermas o acero por cuantía) pero se infieren de columnas, losas y muros detectados, así como elementos dibujados en el plano o modelo que fueron omitidos en el presupuesto.
 
+### Dónde la IA es imprescindible: mapeo del Excel preliminar
+El texto más caótico del flujo no está en el modelo (Revit ya entrega categorías estructuradas), sino en el **presupuesto preliminar en `Excel`**: cada proyectista escribe las partidas a su manera (`"Conc. col. f'c 210"`, `"tarrajeo muros int."`, `"encof. vigas"`, abreviaturas, errores de tipeo, unidades mezcladas).
+
+- La IA **mapea cada línea de texto libre del Excel a su código del Reglamento Nacional de Metrados** (`OE.2.x`, `OE.3.x`) y a su APU del catálogo.
+- **La detección de omisiones Excel ↔ modelo depende de este mapeo:** solo cuando cada línea del Excel tiene código se puede afirmar "el modelo exige `OE.3.2.1` Tarrajeo (34.72 m²) y el Excel no lo tiene" o "el Excel cobra encofrado de columnas dos veces". Sin IA no hay cruce posible; por eso la IA no es decorativa, es el puente entre el presupuesto humano y el modelo.
+- El mismo clasificador se reutiliza para **familias BIM y capas CAD mal nombradas** (`Muro_Gen_15cm_Final_v2` → `OE.3.1` Muros de albañilería).
+
+### Confianza medible (no autodeclarada por el LLM)
+El `%` de confianza **no es lo que un LLM dice de sí mismo**; sale de señales numéricas reproducibles:
+
+1. **Similitud top-1 (`s1`):** similitud coseno entre el vector de la descripción normalizada y el vector de la partida candidata más cercana del catálogo (descripción oficial + sinónimos/abreviaturas cargados por Civil).
+2. **Margen (`s1 − s2`):** diferencia contra la segunda mejor candidata. Un margen bajo significa ambigüedad (ej. *encofrado de columnas* vs. *encofrado de vigas*) aunque la similitud sea alta.
+3. **Regla de decisión con umbrales explícitos:**
+   - `s1 ≥ τ_sim` **y** `margen ≥ τ_margen` → clasificación aceptada automáticamente.
+   - En cualquier otro caso → `requires_engineer_review = true` y se muestran las 3 mejores candidatas para que el ingeniero elija.
+   - `s1 < τ_min` → "sin correspondencia" (posible partida fuera de catálogo).
+4. **Umbrales calibrados, no inventados:** `τ_sim` y `τ_margen` se fijan midiendo sobre un **set de validación etiquetado por Civil** (descripciones reales de presupuestos de Arequipa con su código correcto). El script de evaluación reporta **precisión, cobertura y tasa de revisión** para cada par de umbrales.
+5. **Respuesta ante el jurado a "¿de dónde sale el 94 %?":** *"Es un puntaje calculado con la similitud y el margen. Con nuestros umbrales, las clasificaciones que aceptamos solas acertaron el X % de las veces en N descripciones etiquetadas. Todo lo que queda por debajo pasa a revisión del ingeniero."* Cada alerta guarda esas señales en `ai_evidence` para reproducirla.
+
 ### Control humano y cero "cajas negras"
-- La IA (embeddings/RAG sobre el Reglamento Nacional de Metrados del Perú) clasifica capas CAD o familias BIM mal nombradas hacia su código oficial (`OE.2`, `OE.3`, etc.).
-- Cada sugerencia muestra su **nivel de confianza (%)**, cita explícita a la norma y activa una **bandera de revisión profesional** (*human-in-the-loop*) cuando la confianza es baja. La aprobación final siempre recae en el ingeniero.
+- Cada sugerencia muestra su **puntaje de confianza**, las señales que lo originan (`s1`, margen, candidatas), cita explícita a la norma y activa una **bandera de revisión profesional** (*human-in-the-loop*) cuando no supera los umbrales. La aprobación final siempre recae en el ingeniero.
+- El LLM (opcional) solo **redacta** el informe ejecutivo a partir de cifras ya calculadas por el motor determinista; nunca produce números ni clasificaciones sin evidencia.
 
 ---
 
@@ -53,4 +72,5 @@ El sistema cruza automáticamente las cantidades del plano 2D (`DXF`/AutoCAD), e
 | **Revit** | Plugin ligero 1-clic (Sync JSON + Resaltado 3D vía WebSocket) + fallback `IFC`/JSON web. | Escritura inversa de parámetros optimizados al modelo Revit. |
 | **AutoCAD** | Parser web de `DXF` con capas estándar + alturas configurables. | Plugin ligero 1-clic en AutoCAD (.NET / AutoLISP) + capas no estándar. |
 | **Catálogo APUs** | 30–40 partidas reales de Arequipa (estructuras y arquitectura básica). | Catálogo completo por especialidades y actualización regional de precios. |
+| **IA (clasificación)** | Mapeo Excel → código del Reglamento con similitud + margen, umbrales calibrados sobre set etiquetado y revisión humana. | Embeddings semánticos multilingües y reentrenamiento con las correcciones del ingeniero. |
 | **Escenarios** | Sensibilidad de insumos, alternativas (costo/merma/plazo) y contraste S10/Excel. | Optimización multi-objetivo automatizada (programación lineal) y valorizaciones. |

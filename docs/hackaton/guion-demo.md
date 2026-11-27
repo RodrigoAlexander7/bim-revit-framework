@@ -22,3 +22,9 @@ Secuencia recomendada para la sustentación final del **sábado 28 de noviembre*
 - **Plano `DXF`** con capas estándar (`MUROS`, `COLUMNAS`, `LOSAS`) y un desfase controlado respecto al modelo 3D.
 - **Presupuesto preliminar `Excel`** con omisiones controladas.
 - **Base `apus_arequipa.json` (30–40 partidas reales)** + **presupuesto manual de control (`Excel / S10`)**.
+- **Set de validación etiquetado (`labeled_descriptions.csv`):** descripciones reales de partidas (con abreviaturas y errores de tipeo) y su código correcto, preparado por Civil. Con él se calibran los umbrales y se obtiene la cifra de precisión que se cita en la demo.
+
+## Preguntas del Jurado — Respuestas Preparadas
+
+- **"¿De dónde sale el 94 % de confianza?"** → No lo inventa un LLM. Se calcula con la similitud de la descripción con la partida del catálogo (`s1`) y con el margen frente a la segunda opción (`s1 − s2`). Los umbrales se calibraron sobre N descripciones etiquetadas: lo que se acepta solo tuvo X % de precisión, y lo demás pasa a revisión del ingeniero. Mostrar en pantalla el panel de evidencia de la alerta (candidatas y señales).
+- **"¿Qué hace realmente la IA?"** → Mapea el texto libre del Excel preliminar a códigos del Reglamento. Sin ese mapeo no se puede cruzar el Excel con el modelo para detectar omisiones y duplicidades. Los cálculos los hace el motor determinista.

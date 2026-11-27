@@ -81,6 +81,46 @@ Base determinista de **30 a 40 partidas reales de Arequipa** (estructuras y arqu
 
 ---
 
+## 2b. Presupuesto Preliminar `Excel` → Códigos del Reglamento (`POST /api/v1/projects/{id}/preliminary`)
+
+Entrada: hoja con columnas `Descripción`, `Unidad`, `Metrado` y (opcional) `Precio Unitario`. Cada línea de texto libre se clasifica contra el catálogo. **De este mapeo depende la detección de omisiones y duplicidades Excel ↔ modelo.**
+
+```json
+{
+  "row": 7,
+  "description_raw": "Conc. col. f'c 210",
+  "unit_raw": "m3",
+  "quantity": 12.40,
+  "classification": {
+    "code": "OE.2.3.7.1",
+    "name": "Concreto en columnas f'c=210 kg/cm2",
+    "confidence": 0.88,
+    "requires_engineer_review": false,
+    "status": "accepted",
+    "evidence": {
+      "method": "tfidf_char+word_cosine",
+      "normalized_text": "concreto columna fc 210",
+      "similarity_top1": 0.88,
+      "similarity_top2": 0.52,
+      "margin": 0.36,
+      "thresholds": { "tau_sim": 0.55, "tau_margin": 0.10, "tau_min": 0.30 },
+      "candidates": [
+        { "code": "OE.2.3.7.1", "name": "Concreto en columnas f'c=210 kg/cm2", "similarity": 0.88 },
+        { "code": "OE.2.3.8.1", "name": "Concreto en vigas f'c=210 kg/cm2", "similarity": 0.52 },
+        { "code": "OE.2.3.7.2", "name": "Encofrado y desencofrado normal en columnas", "similarity": 0.31 }
+      ]
+    }
+  }
+}
+```
+
+- `status`: `accepted` (supera `τ_sim` y `τ_margen`, unidad coherente), `review` (requiere al ingeniero), `no_match` (`s1 < τ_min`) o `confirmed` (validada por el ingeniero vía `POST .../preliminary/{row}/confirm`).
+- En las alertas de partida fantasma/omisión, `ai_confidence` es la **confianza de ausencia** = `1 − similitud` de la línea pendiente del Excel más parecida a la partida faltante. Si esa línea supera `τ_min`, la alerta se marca para revisión en lugar de afirmarse.
+- `confidence`: puntaje reproducible derivado de `s1` y del margen (ver [arquitectura-modulos.md](./arquitectura-modulos.md#confianza-medible-no-autodeclarada-por-el-llm)); **no** es la autoevaluación de un LLM.
+- Las correcciones del ingeniero se guardan como nuevas etiquetas del set de validación.
+
+---
+
 ## 3. Respuesta de Auditoría y `Budget Diff` (`v1 → v2`)
 
 ```json
@@ -99,6 +139,13 @@ Base determinista de **30 a 40 partidas reales de Arequipa** (estructuras y arqu
       "part_code": "OE.3.2.1",
       "norm_reference": "Reglamento Nacional de Metrados — OE.3.2 Revoques y Recubrimientos",
       "ai_confidence": 0.94,
+      "ai_evidence": {
+        "method": "absence_check",
+        "closest_pending_row": null,
+        "closest_pending_text": null,
+        "closest_similarity": 0.06,
+        "thresholds": { "tau_sim": 0.55, "tau_margin": 0.10, "tau_min": 0.30 }
+      },
       "requires_engineer_review": false,
       "estimated_impact_pen": 1450.00,
       "message": "Muro #8492 sin partida de tarrajeo en ambas caras (34.72 m2)."
