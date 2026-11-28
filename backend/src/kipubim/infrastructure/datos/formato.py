@@ -30,7 +30,8 @@ FILA_EJEMPLO = 2  # gris, el validador la ignora
 PRIMERA_FILA = 3  # aquí empieza a escribir el equipo
 ULTIMA_FILA = 400  # hasta dónde llegan listas desplegables y colores
 
-CODIGO_REGEX = r"^OE(\.\d+)+$"
+# Acepta códigos del Reglamento Nacional (OE.2.3.2) y del catálogo Desafío 3 (EST-001, ARQ-001, SAN-001, ELE-001).
+CODIGO_REGEX = r"^(?:OE(?:\.\d+)+|[A-Z]{2,5}-\d{2,4})$"
 TODAS = "TODAS"
 
 HOJA_LEEME = "LEEME"

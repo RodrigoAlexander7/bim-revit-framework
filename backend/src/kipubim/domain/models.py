@@ -202,10 +202,12 @@ class ModelBudget(BaseModel):
 class PreliminaryLine(BaseModel):
     row: int
     item: str | None = None
+    element_id: str | None = None
     description_raw: str
     unit_raw: str | None = None
     quantity: Decimal | None = None
     unit_price_pen: Decimal | None = None
+    declared_subtotal_pen: Decimal | None = None
     classification: Classification
 
 
@@ -217,6 +219,9 @@ AlertType = Literal[
     "duplicate_element",
     "duplicate_charge",
     "quantity_mismatch",
+    "unit_mismatch",
+    "price_mismatch",
+    "arithmetic_error",
     "ghost_item",
     "omission",
     "unsupported_item",

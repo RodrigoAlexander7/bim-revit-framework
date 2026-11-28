@@ -115,6 +115,7 @@ UNIT_ALIASES: dict[str, str] = {
     "m": "m", "ml": "m", "mt": "m", "mts": "m",
     "kg": "kg", "kgs": "kg", "kilo": "kg",
     "und": "und", "u": "und", "unid": "und", "un": "und", "pza": "und",
+    "pto": "pto", "ptos": "pto", "punto": "pto", "puntos": "pto",
     "glb": "glb", "gb": "glb", "global": "glb",
 }
 

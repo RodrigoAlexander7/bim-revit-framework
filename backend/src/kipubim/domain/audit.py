@@ -16,7 +16,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from .catalog import Catalog
-from .classifier import PartidaClassifier
+from .classifier import PartidaClassifier, normalize_unit
 from .engine import money
 from .models import Alert, Element, ModelBudget, PreliminaryLine, SyncPayload
 
@@ -87,12 +87,194 @@ class Auditor:
         alerts += self.duplicate_elements(payload, budget)
         alerts += self.element_classification(budget)
         if preliminary is not None:
+            alerts += self.preliminary_integrity(preliminary)
             alerts += self.against_preliminary(budget, preliminary)
         if cad is not None:
             alerts += self.against_cad(payload, cad)
         alerts.sort(key=lambda a: (_SEVERITY_ORDER[a.severity], a.type, a.part_code or "", a.element_id or ""))
         for i, alert in enumerate(alerts, start=1):
             alert.id = f"ALT-{i:03d}"
+        return alerts
+
+    def audit_preliminary_only(self, preliminary: list[PreliminaryLine]) -> list[Alert]:
+        """Auditoría independiente del Excel preliminar (5 reglas: duplicado, sin código, unidad, precio, aritmética)."""
+        alerts = self.preliminary_integrity(preliminary)
+        for line in preliminary:
+            c = line.classification
+            if c.status in ("review", "no_match"):
+                alerts.append(
+                    Alert(
+                        id="",
+                        type="classification_review",
+                        severity="medium" if c.status == "no_match" else "low",
+                        element_id=line.element_id,
+                        element_ids=[line.element_id] if line.element_id else [],
+                        part_code=c.code,
+                        ai_confidence=c.confidence,
+                        ai_evidence=c.evidence.model_dump() | {"excel_row": line.row},
+                        requires_engineer_review=True,
+                        message=(
+                            f"Fila {line.row} del Excel «{line.description_raw}»: "
+                            + (
+                                f"posible {c.code} ({c.name}), confianza {c.confidence:.0%}."
+                                if c.code
+                                else "sin código de partida válido en el catálogo."
+                            )
+                        ),
+                    )
+                )
+        alerts.sort(key=lambda a: (_SEVERITY_ORDER[a.severity], a.type, a.part_code or "", a.element_id or ""))
+        for i, alert in enumerate(alerts, start=1):
+            alert.id = f"ALT-{i:03d}"
+        return alerts
+
+    def preliminary_integrity(self, preliminary: list[PreliminaryLine]) -> list[Alert]:
+        """Reglas de consistencia interna del presupuesto Excel (Desafío 3: duplicidad, unidad, P.U., aritmética)."""
+        alerts: list[Alert] = []
+        seen_elem_code: dict[tuple[str, str], list[PreliminaryLine]] = defaultdict(list)
+
+        for line in preliminary:
+            code = line.classification.code
+            qty_val = line.quantity or Decimal("0")
+            pu_val = line.unit_price_pen
+            elem_ids = [line.element_id] if line.element_id else []
+
+            if line.element_id and code:
+                seen_elem_code[(line.element_id, code)].append(line)
+            elif code and line.description_raw:
+                seen_elem_code[(f"{line.description_raw.strip().lower()}@{qty_val}", code)].append(line)
+
+            # A) Error aritmético: cantidad * PU != parcial declarado
+            if pu_val is not None and line.declared_subtotal_pen is not None:
+                expected_sub = money(qty_val * pu_val)
+                diff_sub = abs(expected_sub - line.declared_subtotal_pen)
+                if diff_sub > Decimal("0.05"):
+                    alerts.append(
+                        Alert(
+                            id="",
+                            type="arithmetic_error",
+                            severity="high",
+                            element_id=line.element_id,
+                            element_ids=elem_ids,
+                            part_code=code,
+                            estimated_impact_pen=money(diff_sub),
+                            ai_evidence={
+                                "excel_row": line.row,
+                                "quantity": str(qty_val),
+                                "unit_price_pen": str(pu_val),
+                                "expected_subtotal_pen": str(expected_sub),
+                                "declared_subtotal_pen": str(line.declared_subtotal_pen),
+                            },
+                            message=(
+                                f"Error aritmético en fila {line.row}"
+                                f"{f' ({line.element_id})' if line.element_id else ''}: "
+                                f"{_q(qty_val)} × S/ {pu_val:,.2f} = S/ {expected_sub:,.2f}, "
+                                f"pero el Excel declara S/ {line.declared_subtotal_pen:,.2f}."
+                            ),
+                        )
+                    )
+
+            if not code or code not in self.catalog.apus:
+                continue
+            apu = self.catalog.apus[code]
+
+            # B) Unidad declarada != unidad oficial del catálogo
+            if line.unit_raw:
+                u_row = normalize_unit(line.unit_raw)
+                u_cat = normalize_unit(apu.unit)
+                if u_row and u_cat and u_row != u_cat:
+                    alerts.append(
+                        Alert(
+                            id="",
+                            type="unit_mismatch",
+                            severity="high",
+                            element_id=line.element_id,
+                            element_ids=elem_ids,
+                            part_code=code,
+                            norm_reference=apu.norm_reference,
+                            ai_evidence={
+                                "excel_row": line.row,
+                                "excel_unit": line.unit_raw,
+                                "catalog_unit": apu.unit,
+                            },
+                            message=(
+                                f"Unidad incorrecta en fila {line.row}"
+                                f"{f' ({line.element_id})' if line.element_id else ''} para {code} ({apu.name}): "
+                                f"declarada «{line.unit_raw}», el catálogo exige «{apu.unit}»."
+                            ),
+                        )
+                    )
+
+            # C) Precio unitario atípico vs catálogo (> 5 % de diferencia)
+            if pu_val is not None and apu.unit_price_pen > 0:
+                p_diff = _pct_diff(float(apu.unit_price_pen), float(pu_val))
+                if abs(p_diff) > 5.0:
+                    impact = money(abs(pu_val - apu.unit_price_pen) * qty_val)
+                    alerts.append(
+                        Alert(
+                            id="",
+                            type="price_mismatch",
+                            severity="high" if abs(p_diff) >= 25 else "medium",
+                            element_id=line.element_id,
+                            element_ids=elem_ids,
+                            part_code=code,
+                            norm_reference=apu.norm_reference,
+                            estimated_impact_pen=impact,
+                            ai_evidence={
+                                "excel_row": line.row,
+                                "excel_unit_price_pen": str(pu_val),
+                                "catalog_unit_price_pen": str(apu.unit_price_pen),
+                                "diff_pct": round(p_diff, 2),
+                            },
+                            message=(
+                                f"Precio unitario atípico en fila {line.row}"
+                                f"{f' ({line.element_id})' if line.element_id else ''} para {code} ({apu.name}): "
+                                f"Excel S/ {pu_val:,.2f} vs. catálogo S/ {apu.unit_price_pen:,.2f} "
+                                f"({p_diff:+.1f} %, impacto S/ {impact:,.2f})."
+                            ),
+                        )
+                    )
+
+        # D) Mismo elemento + misma partida (o misma descripción + cantidad) cobrados más de una vez
+        for (_key_id, code), dup_rows in seen_elem_code.items():
+            if len(dup_rows) < 2:
+                continue
+            apu = self.catalog.apus.get(code)
+            extra_rows = dup_rows[1:]
+            elem_id = dup_rows[0].element_id
+            impact = money(
+                sum(
+                    (
+                        (r.quantity or Decimal("0"))
+                        * (r.unit_price_pen if r.unit_price_pen is not None else (apu.unit_price_pen if apu else Decimal("0")))
+                        for r in extra_rows
+                    ),
+                    Decimal("0"),
+                )
+            )
+            label = f"#{elem_id}" if elem_id else f"«{dup_rows[0].description_raw}»"
+            alerts.append(
+                Alert(
+                    id="",
+                    type="duplicate_charge",
+                    severity="high",
+                    element_id=elem_id,
+                    element_ids=[elem_id] if elem_id else [],
+                    part_code=code,
+                    norm_reference=apu.norm_reference if apu else None,
+                    estimated_impact_pen=impact,
+                    ai_evidence={
+                        "excel_rows": [r.row for r in dup_rows],
+                        "element_id": elem_id,
+                    },
+                    message=(
+                        f"Registro duplicado para {label} ({code}{f' {apu.name}' if apu else ''}): "
+                        f"aparece {len(dup_rows)} veces en el Excel (filas {', '.join(str(r.row) for r in dup_rows)}), "
+                        f"sobrecosto S/ {impact:,.2f}."
+                    ),
+                )
+            )
+
         return alerts
 
     # -- modelo -------------------------------------------------------------- #

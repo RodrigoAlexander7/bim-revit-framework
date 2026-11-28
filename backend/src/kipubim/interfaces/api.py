@@ -14,6 +14,7 @@ WebSocket: el plugin de Revit, el de AutoCAD y la Web App se conectan a
 from __future__ import annotations
 
 import asyncio
+import csv
 import io
 from collections import defaultdict
 from pathlib import Path
@@ -30,21 +31,37 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from openpyxl import Workbook, load_workbook
 from pydantic import BaseModel, Field
 
-from ..application.narrative import AIText, Narrator, SecondOpinion
+from ..application.narrative import (
+    AIText,
+    ChatAnswer,
+    Narrator,
+    SecondOpinion,
+    audit_facts,
+    diff_facts,
+)
 from ..application.service import Conflict, KipuService, NotFound
 from ..domain.catalog import CatalogError, build_catalog
 from ..domain.evaluation import LabeledExample, evaluate_classifier
 from ..domain.models import APU, ProjectCreate, ProjectSummary, Scenario, SyncPayload
+from ..domain.phases import PhaseScheduleItem, default_schedule
 from ..domain.scenarios import ScenarioError
 from ..infrastructure.catalog_file import load_catalog
 from ..infrastructure.datos.convertir import DatosInvalidos, convertir
 from ..infrastructure.dxf import read_dxf
 from ..infrastructure.excel import ExcelBudgetReader, ExcelFormatError
+from ..infrastructure.expediente import (
+    build_expediente_pdf,
+    build_expediente_typst,
+    build_expediente_xlsx,
+)
 from ..infrastructure.gemini import GeminiClient
 from ..infrastructure.labeled_file import DEFAULT_LABELED, load_labeled
+from ..infrastructure.market import get_market_snapshot
+from ..infrastructure.norma_rag import NormaRag
 from ..infrastructure.settings import Settings, get_settings
 from ..infrastructure.store import FileProjectRepository, FileTeamRepository, StoreError
 
@@ -102,6 +119,46 @@ class ScenarioBody(BaseModel):
     crew_size: int = Field(default=8, ge=1, le=200)
 
 
+class ChatBody(BaseModel):
+    question: str = Field(..., min_length=1, max_length=600)
+    version: str | None = None
+
+
+class ScheduleBody(BaseModel):
+    schedule: list[PhaseScheduleItem]
+
+
+def _parse_schedule_upload(data: bytes, filename: str | None) -> list[PhaseScheduleItem]:
+    rows: list[list] = []
+    if (filename or "").lower().endswith(".csv"):
+        text = data.decode("utf-8-sig", errors="replace")
+        rows = list(csv.reader(io.StringIO(text)))
+    else:
+        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        ws = wb.worksheets[0]
+        rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        wb.close()
+    defaults = {d.phase_id: d for d in default_schedule()}
+    parsed: list[PhaseScheduleItem] = []
+    for raw in rows[1:]:
+        if not raw or not raw[0]:
+            continue
+        pid = str(raw[0]).strip().upper()
+        if pid not in ("F1", "F2", "F3", "F4"):
+            continue
+        base = defaults[pid]
+        name = str(raw[1]).strip() if len(raw) > 1 and raw[1] else base.name
+        try:
+            start = max(1, int(float(raw[2]))) if len(raw) > 2 and raw[2] is not None else base.start_week
+            dur = max(1, int(float(raw[3]))) if len(raw) > 3 and raw[3] is not None else base.duration_weeks
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(422, f"valores numéricos no válidos en fila de {pid}") from exc
+        parsed.append(PhaseScheduleItem(phase_id=pid, name=name, start_week=start, duration_weeks=dur, color=base.color))
+    if not parsed:
+        raise HTTPException(422, "no se encontraron filas válidas (usa códigos F1, F2, F3, F4 en la primera columna)")
+    return parsed
+
+
 # --------------------------------------------------------------------------- #
 # Construcción del servicio
 # --------------------------------------------------------------------------- #
@@ -146,6 +203,8 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
                        allow_headers=["*"])
     app.state.service, app.state.narrator, app.state.hub = service, narrator, Hub()
     hub: Hub = app.state.hub
+    norma_rag = NormaRag(cache_dir=Path(settings.data_dir))
+    app.state.norma_rag = norma_rag
 
     @app.exception_handler(NotFound)
     async def _nf(_: Request, exc: NotFound):
@@ -206,6 +265,18 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
         if t is None:
             return {"loaded": False}
         return {"loaded": True, **t.model_dump(mode="json", exclude={"catalog"})}
+
+    @app.get(f"{api}/team-data/file")
+    def download_team_data():
+        path = team_repo.workbook_path()
+        if path is None:
+            raise NotFound("no hay un libro del equipo cargado para descargar")
+        name = (service.team.source_file if service.team and service.team.source_file else "libro_equipo.xlsx")
+        return FileResponse(
+            path,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename=name,
+        )
 
     @app.get(f"{api}/classifier/evaluation")
     def classifier_evaluation() -> dict:
@@ -313,11 +384,127 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
             raise NotFound(f"fila {row} no existe en el presupuesto preliminar")
         return await asyncio.to_thread(narrator.second_opinion, line, service.catalog)
 
+    @app.post(f"{api}/projects/{{project_id}}/preliminary/ai-assist",
+              response_model=list[SecondOpinion])
+    async def ai_assist_preliminary(project_id: str):
+        pending = [
+            ln for ln in service.preliminary(project_id)
+            if ln.classification.status in ("review", "no_match")
+        ][:25]
+        return await asyncio.to_thread(
+            lambda: [narrator.second_opinion(ln, service.catalog) for ln in pending]
+        )
+
+    @app.post(f"{api}/projects/{{project_id}}/chat", response_model=ChatAnswer)
+    async def chat_project(project_id: str, body: ChatBody):
+        summary = service.summary(project_id)
+        inputs = service.inputs_overview(project_id)
+        context: dict = {
+            "proyecto_id": summary.project_id,
+            "nombre": summary.name,
+            "versiones": summary.versions,
+            "catalogo_apus": len(service.catalog.apus),
+            "cad": {
+                "cargado": inputs["cad"]["loaded"],
+                "elementos": inputs["cad"]["total_elements"],
+                "niveles": inputs["cad"]["levels"],
+            },
+            "preliminar": {
+                "cargado": inputs["preliminary"]["loaded"],
+                "filas": inputs["preliminary"]["rows"],
+                "aceptadas": inputs["preliminary"]["accepted"],
+                "confirmadas": inputs["preliminary"]["confirmed"],
+                "pendientes": inputs["preliminary"]["review"] + inputs["preliminary"]["no_match"],
+            },
+            "control": {
+                "cargado": inputs["control"]["loaded"],
+                "filas": inputs["control"]["rows"],
+            },
+        }
+        if summary.versions:
+            v = body.version or summary.versions[-1]
+            audit = service.audit(project_id, v)
+            budget = service.budget(project_id, v)
+            context["auditoria"] = audit_facts(audit, top=10)
+            by_code: dict[str, dict] = {}
+            for ln in budget.lines:
+                entry = by_code.setdefault(
+                    ln.code,
+                    {"codigo": ln.code, "partida": ln.name, "unidad": ln.unit,
+                     "parcial_num": 0.0, "origen": set(), "norma": ln.norm_reference},
+                )
+                entry["parcial_num"] += float(ln.subtotal_pen)
+                entry["origen"].add(ln.origin)
+            top_partidas = sorted(by_code.values(), key=lambda x: -x["parcial_num"])[:8]
+            context["top_partidas"] = [
+                {"codigo": p["codigo"], "partida": p["partida"],
+                 "parcial": f"S/ {p['parcial_num']:,.2f}",
+                 "origen": sorted(p["origen"]), "norma": p["norma"]}
+                for p in top_partidas
+            ]
+            if len(summary.versions) >= 2:
+                try:
+                    context["cambios"] = diff_facts(service.diff(project_id, None, v), top=6)
+                except NotFound:
+                    pass
+        citations = [c.model_dump() for c in norma_rag.search(body.question, top_k=3)] if norma_rag.available else []
+        return await asyncio.to_thread(narrator.ask_project, body.question, context, citations)
+
+    @app.get(f"{api}/projects/{{project_id}}/preliminary/audit")
+    def preliminary_audit(project_id: str):
+        return service.preliminary_audit(project_id)
+
     @app.post(f"{api}/projects/{{project_id}}/control")
     async def upload_control(project_id: str, file: UploadFile = File(...)):
         lines = service.load_control(project_id, await _read(file))
         await hub.broadcast(project_id, {"action": "project_updated"}, only={"web"})
         return lines
+
+    @app.get(f"{api}/projects/{{project_id}}/control")
+    def get_control(project_id: str):
+        return service.control(project_id)
+
+    @app.get(f"{api}/projects/{{project_id}}/inputs")
+    def project_inputs(project_id: str) -> dict:
+        info = service.inputs_overview(project_id)
+        info["team"]["has_file"] = team_repo.workbook_path() is not None
+        return info
+
+    @app.get(f"{api}/projects/{{project_id}}/files/preliminary")
+    def download_preliminary(project_id: str):
+        data = service.excel_bytes(project_id, "preliminary")
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_preliminar.xlsx"'},
+        )
+
+    @app.get(f"{api}/projects/{{project_id}}/files/control")
+    def download_control(project_id: str):
+        data = service.excel_bytes(project_id, "control")
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_control.xlsx"'},
+        )
+
+    @app.get(f"{api}/projects/{{project_id}}/files/model")
+    def download_model(project_id: str, version: str | None = None):
+        payload = service.payload(project_id, version)
+        return Response(
+            content=payload.model_dump_json(indent=2),
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_{payload.version}.json"'},
+        )
+
+    @app.get(f"{api}/projects/{{project_id}}/files/cad")
+    def download_cad(project_id: str):
+        payload = service.cad(project_id)
+        return Response(
+            content=payload.model_dump_json(indent=2),
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_cad_2d.json"'},
+        )
 
     # -- salidas ------------------------------------------------------------- #
 
@@ -372,6 +559,214 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
     @app.get(f"{api}/projects/{{project_id}}/exam")
     def exam(project_id: str, version: str | None = None):
         return service.exam(project_id, version)
+
+    # -- fases, cronograma Gantt, riesgos Monte Carlo, BCRP y RAG normativo -- #
+
+    @app.get(f"{api}/projects/{{project_id}}/phases")
+    def get_phases(
+        project_id: str,
+        version: str | None = None,
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        return service.phases(project_id, version, gg_pct=gg_pct, utility_pct=utility_pct, igv_pct=igv_pct)
+
+    @app.put(f"{api}/projects/{{project_id}}/phases")
+    async def put_phases(
+        project_id: str,
+        body: ScheduleBody,
+        version: str | None = None,
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        report = service.save_schedule(
+            project_id, body.schedule, version, gg_pct=gg_pct, utility_pct=utility_pct, igv_pct=igv_pct
+        )
+        await hub.broadcast(project_id, {"action": "project_updated"}, only={"web"})
+        return report
+
+    @app.post(f"{api}/projects/{{project_id}}/phases/upload")
+    async def upload_phases(
+        project_id: str,
+        file: UploadFile = File(...),
+        version: str | None = None,
+    ):
+        items = _parse_schedule_upload(await _read(file), file.filename)
+        report = service.save_schedule(project_id, items, version)
+        await hub.broadcast(project_id, {"action": "project_updated"}, only={"web"})
+        return report
+
+    @app.get(f"{api}/projects/{{project_id}}/phases/template")
+    def phases_template(project_id: str):
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Cronograma"
+        ws.append(["Fase", "Nombre", "Semana inicio", "Duración (semanas)"])
+        for item in default_schedule():
+            ws.append([item.phase_id, item.name, item.start_week, item.duration_weeks])
+        buf = io.BytesIO()
+        wb.save(buf)
+        return Response(
+            content=buf.getvalue(),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_cronograma.xlsx"'},
+        )
+
+    @app.get(f"{api}/market")
+    async def market_snapshot():
+        return await asyncio.to_thread(get_market_snapshot)
+
+    @app.get(f"{api}/projects/{{project_id}}/risk")
+    async def project_risk(
+        project_id: str,
+        version: str | None = None,
+        region: str = "arequipa",
+        iterations: int = Query(1000, ge=200, le=5000),
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        mkt = await asyncio.to_thread(get_market_snapshot)
+        report = service.risk(
+            project_id,
+            version=version,
+            region=region,
+            usd_pen_rate=mkt.usd_pen_rate,
+            usd_source=mkt.source,
+            iterations=iterations,
+            gg_pct=gg_pct,
+            utility_pct=utility_pct,
+            igv_pct=igv_pct,
+        )
+        top_drivers = [
+            {"insumo": d.driver, "impacto_alto": f"S/ {d.high_impact_pen:,.2f}", "participacion_riesgo": f"{d.variance_share_pct:.1f} %"}
+            for d in report.drivers[:3]
+        ]
+        rfacts = {
+            "proyecto": project_id,
+            "region": report.region_label,
+            "tipo_cambio_usd_pen": f"{report.usd_pen_rate:.3f}",
+            "base_total": f"S/ {report.base_total_pen:,.2f}",
+            "p50": f"S/ {report.p50_total_pen:,.2f}",
+            "p80": f"S/ {report.p80_total_pen:,.2f}",
+            "p95": f"S/ {report.p95_total_pen:,.2f}",
+            "contingencia_p80": f"S/ {report.recommended_contingency_pen:,.2f}",
+            "contingencia_pct": f"{report.recommended_contingency_pct:.1f} %",
+            "principales_drivers": top_drivers,
+        }
+        fallback = (
+            f"Con 1,000 simulaciones Monte Carlo en {report.region_label} (USD/PEN {report.usd_pen_rate:.3f}), "
+            f"el presupuesto base es S/ {report.base_total_pen:,.2f}, con P80 de S/ {report.p80_total_pen:,.2f} "
+            f"(contingencia recomendada S/ {report.recommended_contingency_pen:,.2f} / +{report.recommended_contingency_pct:.1f} %) "
+            f"y P95 de S/ {report.p95_total_pen:,.2f}. "
+            + (
+                f"El mayor riesgo se concentra en {report.drivers[0].driver} ({report.drivers[0].variance_share_pct:.0f} % de la varianza); "
+                "se recomienda congelar compras por fase y validar el sustento con el ingeniero."
+                if report.drivers
+                else "Validar supuestos con el ingeniero."
+            )
+        )
+        brief = await asyncio.to_thread(narrator.risk_report, rfacts, fallback)
+        return {**report.model_dump(mode="json"), "ai_brief": brief.model_dump(mode="json")}
+
+    @app.get(f"{api}/norma/status")
+    def norma_status():
+        return {
+            "available": norma_rag.available,
+            "total_chunks": norma_rag.total_chunks,
+            "total_pages": norma_rag.total_pages,
+            "source": "Norma Técnica de Metrados (R.D. N.° 073-2010/VIVIENDA/VMCS-DNC)",
+        }
+
+    @app.get(f"{api}/norma/search")
+    def norma_search(q: str = Query(..., min_length=2, max_length=200), top_k: int = Query(5, ge=1, le=12)):
+        return [c.model_dump(mode="json") for c in norma_rag.search(q, top_k=top_k)]
+
+    # -- exportación de Expediente Técnico (Excel .xlsx y Typst .pdf / .typ) - #
+
+    def _expediente_inputs(project_id: str, version: str | None, region: str, gg_pct: float, utility_pct: float, igv_pct: float):
+        summary = service.summary(project_id)
+        budget = service.budget(project_id, version)
+        audit = service.audit(project_id, budget.version)
+        phases = service.phases(project_id, budget.version, gg_pct=gg_pct, utility_pct=utility_pct, igv_pct=igv_pct)
+        mkt = get_market_snapshot()
+        risk = service.risk(
+            project_id,
+            version=budget.version,
+            region=region,
+            usd_pen_rate=mkt.usd_pen_rate,
+            usd_source=mkt.source,
+            gg_pct=gg_pct,
+            utility_pct=utility_pct,
+            igv_pct=igv_pct,
+        )
+        chunks = norma_rag.search("concreto columnas vigas losas encofrado muro ladrillo tarrajeo", top_k=4) if norma_rag.available else []
+        return summary, budget, phases, audit, risk, chunks
+
+    @app.get(f"{api}/projects/{{project_id}}/expediente.xlsx")
+    async def export_expediente_xlsx(
+        project_id: str,
+        version: str | None = None,
+        region: str = "arequipa",
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        summary, budget, phases, audit, risk, _ = await asyncio.to_thread(
+            _expediente_inputs, project_id, version, region, gg_pct, utility_pct, igv_pct
+        )
+        data = await asyncio.to_thread(
+            build_expediente_xlsx, summary.name, project_id, budget, phases, audit, risk
+        )
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_expediente_{budget.version}.xlsx"'},
+        )
+
+    @app.get(f"{api}/projects/{{project_id}}/expediente.pdf")
+    async def export_expediente_pdf(
+        project_id: str,
+        version: str | None = None,
+        region: str = "arequipa",
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        summary, budget, phases, audit, risk, chunks = await asyncio.to_thread(
+            _expediente_inputs, project_id, version, region, gg_pct, utility_pct, igv_pct
+        )
+        pdf_bytes, _ = await asyncio.to_thread(
+            build_expediente_pdf, summary.name, project_id, budget, phases, audit, risk, chunks
+        )
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_expediente_{budget.version}.pdf"'},
+        )
+
+    @app.get(f"{api}/projects/{{project_id}}/expediente.typ")
+    async def export_expediente_typ(
+        project_id: str,
+        version: str | None = None,
+        region: str = "arequipa",
+        gg_pct: float = Query(10.0, ge=0, le=50),
+        utility_pct: float = Query(8.0, ge=0, le=50),
+        igv_pct: float = Query(18.0, ge=0, le=30),
+    ):
+        summary, budget, phases, audit, risk, chunks = await asyncio.to_thread(
+            _expediente_inputs, project_id, version, region, gg_pct, utility_pct, igv_pct
+        )
+        typ_src = await asyncio.to_thread(
+            build_expediente_typst, summary.name, project_id, budget, phases, audit, risk, chunks
+        )
+        return Response(
+            content=typ_src.encode("utf-8"),
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}_expediente_{budget.version}.typ"'},
+        )
 
     # -- resaltado inverso y tiempo real ------------------------------------ #
 

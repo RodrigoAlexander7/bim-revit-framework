@@ -18,6 +18,7 @@ from ..domain.diff import audit_summary, budget_diff, contrast_table
 from ..domain.engine import CostEngine
 from ..domain.exam import ExamResult, run_exam
 from ..domain.models import (
+    Alert,
     AuditResponse,
     BudgetDiff,
     Classification,
@@ -32,7 +33,9 @@ from ..domain.models import (
     SyncPayload,
     TeamData,
 )
+from ..domain.phases import PhaseScheduleItem, PhasesReport, build_phases_report
 from ..domain.preliminary import CONTROL_SHEET, PRELIMINARY_SHEET, classify_rows
+from ..domain.risk import RiskReport, run_risk_simulation
 from ..domain.scenarios import evaluate, no_bim_estimate
 from .ports import BudgetReader, ProjectRepository
 
@@ -66,6 +69,8 @@ class ProjectState:
     control_xlsx: bytes | None = None
     # fila del Excel preliminar → código confirmado por el ingeniero
     confirmations: dict[int, str] = field(default_factory=dict)
+    # cronograma personalizado de fases (Gantt)
+    schedule: list[dict] = field(default_factory=list)
 
     def latest(self) -> str:
         if not self.order:
@@ -80,7 +85,8 @@ class ProjectState:
         return {"project_id": self.project_id, "name": self.name or self.project_id,
                 "description": self.description, "created_at": self.created_at,
                 "updated_at": self.updated_at, "order": self.order,
-                "confirmations": {str(k): v for k, v in self.confirmations.items()}}
+                "confirmations": {str(k): v for k, v in self.confirmations.items()},
+                "schedule": self.schedule}
 
     def summary(self) -> ProjectSummary:
         latest = self.budgets[self.order[-1]].total_cost_pen if self.order else None
@@ -182,6 +188,7 @@ class KipuService:
             versions=sp.versions, cad=sp.cad,
             preliminary_xlsx=sp.preliminary_xlsx, control_xlsx=sp.control_xlsx,
             confirmations={int(k): v for k, v in m.get("confirmations", {}).items()},
+            schedule=list(m.get("schedule", [])),
         )
         self._recompute(state)
         self.projects[project_id] = state
@@ -322,6 +329,82 @@ class KipuService:
             raise NotFound("no se cargó el presupuesto preliminar")
         return state.preliminary
 
+    def control(self, project_id: str) -> list[PreliminaryLine]:
+        state = self.project(project_id)
+        if state.control is None:
+            raise NotFound("no se cargó el presupuesto de control (Excel/S10)")
+        return state.control
+
+    def excel_bytes(self, project_id: str, kind: str) -> bytes:
+        state = self.project(project_id)
+        data = state.preliminary_xlsx if kind == "preliminary" else state.control_xlsx
+        if not data:
+            label = "preliminar" if kind == "preliminary" else "de control"
+            raise NotFound(f"no hay archivo Excel {label} guardado en el proyecto")
+        return data
+
+    def inputs_overview(self, project_id: str) -> dict:
+        state = self.project(project_id)
+        versions = []
+        for v in state.order:
+            p = state.versions[v]
+            b = state.budgets[v]
+            versions.append({
+                "version": v,
+                "source": p.source,
+                "timestamp": p.timestamp,
+                "elements": len(p.elements),
+                "lines": len(b.lines),
+                "unassigned": len(b.unassigned),
+                "total_cost_pen": str(b.total_cost_pen),
+            })
+
+        cad_levels: dict[str, int] = {}
+        if state.cad:
+            for el in state.cad.elements:
+                lvl = el.level or "Sin nivel"
+                cad_levels[lvl] = cad_levels.get(lvl, 0) + 1
+
+        prelim = state.preliminary or []
+        prelim_counts = {"accepted": 0, "confirmed": 0, "review": 0, "no_match": 0}
+        for ln in prelim:
+            st = ln.classification.status
+            if st in prelim_counts:
+                prelim_counts[st] += 1
+
+        return {
+            "versions": versions,
+            "cad": {
+                "loaded": state.cad is not None and len(state.cad.elements) > 0,
+                "total_elements": len(state.cad.elements) if state.cad else 0,
+                "timestamp": state.cad.timestamp if state.cad else None,
+                "levels": [
+                    {"level": lvl, "elements": cnt}
+                    for lvl, cnt in sorted(cad_levels.items())
+                ],
+            },
+            "preliminary": {
+                "loaded": state.preliminary is not None,
+                "rows": len(prelim),
+                **prelim_counts,
+                "has_file": state.preliminary_xlsx is not None,
+            },
+            "control": {
+                "loaded": state.control is not None,
+                "rows": len(state.control or []),
+                "has_file": state.control_xlsx is not None,
+            },
+            "team": {
+                "loaded": self.team is not None,
+                "source_file": self.team.source_file if self.team else None,
+                "catalog_source": self.catalog.source_file,
+                "apus": len(self.catalog.apus),
+                "scenarios": len(self.team.scenarios) if self.team else 0,
+                "seeded_errors": len(self.team.seeded_errors) if self.team else 0,
+                "labeled_descriptions": len(self.team.labeled_descriptions) if self.team else 0,
+            },
+        }
+
     def diff(self, project_id: str, from_v: str | None = None, to_v: str | None = None) -> BudgetDiff:
         state = self.project(project_id)
         to_v = self._version(state, to_v)
@@ -382,3 +465,57 @@ class KipuService:
 
     def latest_total(self, project_id: str) -> Decimal | None:
         return self.project(project_id).summary().latest_total_pen
+
+    def preliminary_audit(self, project_id: str) -> list[Alert]:
+        return self.auditor.audit_preliminary_only(self.preliminary(project_id))
+
+    def phases(
+        self,
+        project_id: str,
+        version: str | None = None,
+        gg_pct: float = 10.0,
+        utility_pct: float = 8.0,
+        igv_pct: float = 18.0,
+    ) -> PhasesReport:
+        state = self.project(project_id)
+        budget = self.budget(project_id, version)
+        sched = [PhaseScheduleItem.model_validate(s) for s in state.schedule] if state.schedule else None
+        return build_phases_report(budget, sched, gg_pct=gg_pct, utility_pct=utility_pct, igv_pct=igv_pct)
+
+    def save_schedule(
+        self,
+        project_id: str,
+        schedule: list[PhaseScheduleItem],
+        version: str | None = None,
+        gg_pct: float = 10.0,
+        utility_pct: float = 8.0,
+        igv_pct: float = 18.0,
+    ) -> PhasesReport:
+        state = self.project(project_id)
+        state.schedule = [item.model_dump(mode="json") for item in schedule]
+        self._touch(state)
+        return self.phases(project_id, version, gg_pct=gg_pct, utility_pct=utility_pct, igv_pct=igv_pct)
+
+    def risk(
+        self,
+        project_id: str,
+        version: str | None = None,
+        region: str = "arequipa",
+        usd_pen_rate: float = 3.75,
+        usd_source: str = "referencia_local",
+        iterations: int = 1000,
+        gg_pct: float = 10.0,
+        utility_pct: float = 8.0,
+        igv_pct: float = 18.0,
+    ) -> RiskReport:
+        budget = self.budget(project_id, version)
+        return run_risk_simulation(
+            budget,
+            region=region,
+            usd_pen_rate=usd_pen_rate,
+            usd_source=usd_source,
+            iterations=iterations,
+            gg_pct=gg_pct,
+            utility_pct=utility_pct,
+            igv_pct=igv_pct,
+        )

@@ -76,10 +76,20 @@ La lista completa está en el [SDD §9](../docs/arq/SDD.md#9-interfaces) y en `/
 | Método | Ruta | Uso |
 | :--- | :--- | :--- |
 | `GET/POST` | `/api/v1/projects` | Proyectos (entornos separados). |
+| `GET` | `/api/v1/projects/{id}/inputs` | Inventario persistido de insumos cargados (versiones 3D, niveles DXF, preliminar, control, catálogo). |
+| `GET` | `/api/v1/projects/{id}/files/{model\|cad\|preliminary\|control}` | Descarga de archivos originales/JSON guardados en el proyecto. |
 | `POST` | `/api/v1/sync` | Payload del plugin Revit o JSON (plan B). Avisa a la web por WebSocket. |
 | `POST` | `/api/v1/projects/{id}/cad` | DXF por nivel (estricto: si no cumple las reglas, 422 con el reporte). |
-| `POST` | `/api/v1/team-data` | Libro del equipo: valida, convierte, recalcula. |
+| `GET/POST` | `/api/v1/projects/{id}/control` | Lectura y carga del presupuesto de control (S10/Excel). |
+| `POST/GET` | `/api/v1/team-data` · `/team-data/file` | Libro del equipo: valida, convierte, recalcula y permite descarga del `.xlsx`. |
 | `GET` | `/api/v1/projects/{id}/audit` · `/audit/report` | Alertas · informe (IA verificada o plantilla). |
+| `GET` | `/api/v1/projects/{id}/preliminary/audit` | Auditoría independiente del Excel preliminar (5 reglas: duplicidad, sin código, unidad, precio, aritmética). |
+| `POST` | `/api/v1/projects/{id}/preliminary/ai-assist` | Segunda opinión masiva de Gemini sobre filas pendientes del Excel preliminar. |
+| `POST` | `/api/v1/projects/{id}/chat` | Asistente contextual con hechos calculados + citas RAG de la Norma R.D. 073-2010. |
+| `GET/PUT/POST` | `/api/v1/projects/{id}/phases` · `/phases/upload` · `/phases/template` | Fases constructivas (`F1..F4`), Gantt editable, carga Excel/CSV y Flujo de Caja (Curva S). |
+| `GET` | `/api/v1/market` · `/api/v1/projects/{id}/risk` | Tipo de cambio oficial BCRP + regiones INEI + Simulación Monte Carlo (`P50/P80/P95`, Tornado y dictamen IA). |
+| `GET` | `/api/v1/norma/status` · `/api/v1/norma/search` | Buscador RAG sobre `data/NORMA TÉCNICA - METRADOS PARA OBRAS DE EDIFICACION.pdf`. |
+| `GET` | `/api/v1/projects/{id}/expediente.{xlsx\|pdf\|typ}` | Exportación de Expediente Técnico en Excel (5 hojas con fórmulas) y PDF oficial compilado con Typst. |
 | `GET` | `/api/v1/projects/{id}/diff` · `/diff/report` | Budget Diff · informe. |
 | `GET/POST` | `/api/v1/projects/{id}/scenarios` · `/scenarios/evaluate` | Escenarios del equipo · simulación. |
 | `GET` | `/api/v1/projects/{id}/exam` | Autoevaluación con los errores sembrados. |
@@ -88,7 +98,8 @@ La lista completa está en el [SDD §9](../docs/arq/SDD.md#9-interfaces) y en `/
 ## IA: nunca calcula, nunca decide sola, siempre se verifica
 
 - **Informes:** Gemini recibe hechos ya calculados (cifras formateadas por el motor). Cada número de su texto se compara con los hechos; si aparece uno que no está, el texto se descarta y se usa la plantilla. La web muestra la procedencia («Redactado por IA · cifras verificadas» o «Plantilla determinista»).
-- **Segunda opinión:** para líneas del Excel en revisión, Gemini elige **solo entre las candidatas** del clasificador (esquema JSON con `enum`). Es una sugerencia: el ingeniero confirma.
+- **Segunda opinión (individual y masiva):** para líneas del Excel en revisión o `no_match`, Gemini elige **solo entre una lista cerrada** del catálogo (esquema JSON con `enum`). Es una sugerencia: el ingeniero confirma.
+- **Asistente contextual (`/chat`):** responde consultas del ingeniero sobre insumos, presupuesto, alertas y cambios usando únicamente el contexto estructurado del proyecto; sin `GEMINI_API_KEY` responde en modo determinista local.
 - **Caché en disco:** la misma pregunta da la misma respuesta, sin red, en la demo.
 
 ## Confianza medible
