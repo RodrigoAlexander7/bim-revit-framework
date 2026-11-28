@@ -499,22 +499,26 @@ sequenceDiagram
 | GET | `/health` | Estado, catálogo, datos del equipo, IA. |
 | GET/POST | `/projects` | Listar / crear proyecto. |
 | GET/DELETE | `/projects/{id}` | Resumen / borrar. |
+| GET | `/projects/{id}/inputs` | Inventario persistido de insumos cargados (versiones 3D, niveles DXF, preliminar, control, catálogo). |
+| GET | `/projects/{id}/files/{model\|cad\|preliminary\|control}` | Descarga de los archivos guardados en el proyecto. |
 | POST | `/sync` | Payload del plugin Revit o JSON (plan B). |
 | POST | `/projects/{id}/cad/check` | Revisar un DXF sin cargarlo. |
 | POST | `/projects/{id}/cad` | Cargar un DXF por nivel (`strict` por defecto). |
 | GET | `/projects/{id}/model`, `/cad` | Elementos 3D / 2D (visor). |
 | POST/GET | `/projects/{id}/preliminary` | Excel preliminar clasificado. |
 | POST | `/projects/{id}/preliminary/{row}/confirm` | El ingeniero confirma una clasificación. |
-| POST | `/projects/{id}/preliminary/{row}/second-opinion` | Segunda opinión de IA (entre candidatas). |
-| POST | `/projects/{id}/control` | Presupuesto de control. |
+| POST | `/projects/{id}/preliminary/{row}/second-opinion` | Segunda opinión de IA (lista cerrada del catálogo). |
+| POST | `/projects/{id}/preliminary/ai-assist` | Segunda opinión masiva de IA sobre filas pendientes. |
+| POST/GET | `/projects/{id}/control` | Cargar / consultar presupuesto de control. |
 | GET | `/projects/{id}/budget`, `/audit`, `/diff`, `/contrast` | Resultados del motor. |
 | GET | `/projects/{id}/audit/report`, `/diff/report` | Informes (IA verificada o plantilla). |
+| POST | `/projects/{id}/chat` | Asistente contextual del proyecto (Gemini verificado o determinista). |
 | GET/POST | `/projects/{id}/scenarios`, `/scenarios/evaluate` | Escenarios del equipo / simulación. |
 | GET | `/projects/{id}/no-bim` | Costo de no usar BIM. |
 | GET | `/projects/{id}/exam` | Autoevaluación con errores sembrados. |
 | POST | `/projects/{id}/highlight` | Pedir resaltado a los plugins. |
 | GET | `/projects/{id}/clients` | Plugins y webs conectados. |
-| POST/GET | `/team-data` | Libro del equipo. |
+| POST/GET | `/team-data`, `/team-data/file` | Libro del equipo y descarga del `.xlsx`. |
 | GET | `/classifier/evaluation` | Precisión y cobertura medidas del clasificador. |
 
 ### 9.2 Eventos en tiempo real (`WS /ws/{id}?client=revit|autocad|web`)
@@ -550,7 +554,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | Arquitectura | Regla de dependencias por archivo | 34 casos | `cd backend && uv run pytest tests/test_architecture.py` |
 | Unitarias backend | Motor, fórmulas, clasificador, DXF, escenarios, IA verificada, persistencia, libro del equipo (con ida y vuelta) | 43 | `cd backend && uv run pytest` |
-| Integración backend | Flujo HTTP completo con mocks: libro → v1 → DXF → **7/7 errores sembrados detectados** → escenarios → contraste → v2; resaltado; libro con errores | 9 | `tests/test_api_e2e.py`, `tests/test_api_flow.py` |
+| Integración backend | Flujo HTTP completo con mocks: libro → v1 → DXF → **7/7 errores sembrados detectados** → escenarios → contraste → v2; resaltado; insumos, descargas, ai-assist y chat | 10 | `tests/test_api_e2e.py`, `tests/test_api_flow.py`, `tests/test_inputs_and_chat.py` |
 | Web | Formato, geometría del visor; chequeo de tipos | 9 + `svelte-check` | `cd web && pnpm test && pnpm check` |
 | Plugins | Contrato idéntico al backend, geometría, cliente HTTP, ids | 32 | `dotnet test plugins/tests/KipuBim.Connector.Tests` |
 | Estilo | ruff (Python), TreatWarningsAsErrors (C#) | — | `uv run ruff check src tests` |
