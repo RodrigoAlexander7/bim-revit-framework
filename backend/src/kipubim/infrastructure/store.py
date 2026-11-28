@@ -127,6 +127,10 @@ class FileTeamRepository:
         p = self.dir / "catalog.json"
         return p if p.exists() else None
 
+    def workbook_path(self) -> Path | None:
+        p = self.dir / "libro.xlsx"
+        return p if p.exists() else None
+
     def team(self) -> TeamData | None:
         p = self.dir / "team_data.json"
         return TeamData.model_validate_json(p.read_text("utf-8")) if p.exists() else None

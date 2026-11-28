@@ -3,6 +3,7 @@
 	import { api } from '$lib/api/client';
 	import type { APU, NoBimEstimate, PriceComponent, Scenario, ScenarioResult, TeamData } from '$lib/api/types';
 	import Empty from '$lib/components/Empty.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import Kpi from '$lib/components/Kpi.svelte';
 	import { pct, qty, signedSoles, soles, trend } from '$lib/format';
 	import { COMPONENT_LABEL } from '$lib/labels';
@@ -84,7 +85,15 @@
 </script>
 
 {#if !store.hasModel}
-	<Empty title="Sin presupuesto para simular" text="Los escenarios se aplican sobre el presupuesto calculado del modelo." />
+	<Empty
+		icon="sliders"
+		title="Sin presupuesto para simular escenarios"
+		text="Los escenarios what-if y el cálculo de costo de no usar BIM se aplican sobre el presupuesto del modelo 3D."
+	>
+		<a class="btn primary" href="/p/{store.id}/datos">
+			<Icon name="database" size={15} /> Ir a Centro de datos
+		</a>
+	</Empty>
 {:else}
 	<div class="layout">
 		<section class="card card-pad sim">

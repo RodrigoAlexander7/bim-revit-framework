@@ -5,6 +5,9 @@ export const ALERT_LABEL: Record<AlertType, string> = {
 	duplicate_element: 'Elemento duplicado',
 	duplicate_charge: 'Partida cobrada dos veces',
 	quantity_mismatch: 'Desfase de metrado',
+	unit_mismatch: 'Unidad incorrecta',
+	price_mismatch: 'Precio unitario atípico',
+	arithmetic_error: 'Error aritmético',
 	ghost_item: 'Partida fantasma',
 	omission: 'Omisión en el Excel',
 	unsupported_item: 'Partida sin respaldo',
@@ -14,11 +17,14 @@ export const ALERT_LABEL: Record<AlertType, string> = {
 	classification_review: 'Clasificación por revisar'
 };
 
-/** Las 3 familias críticas del reto. */
+/** Las familias críticas del reto. */
 export const ALERT_FAMILY: Record<AlertType, 'duplicidad' | 'desfase' | 'fantasma' | 'revision'> = {
 	duplicate_element: 'duplicidad',
 	duplicate_charge: 'duplicidad',
 	quantity_mismatch: 'desfase',
+	unit_mismatch: 'desfase',
+	price_mismatch: 'desfase',
+	arithmetic_error: 'desfase',
 	mismatch_2d3d: 'desfase',
 	missing_in_3d: 'desfase',
 	missing_in_2d: 'desfase',

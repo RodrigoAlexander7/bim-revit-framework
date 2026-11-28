@@ -53,6 +53,55 @@ export interface ProjectSummary {
 	has_control: boolean;
 }
 
+export interface VersionInputInfo {
+	version: string;
+	source: string;
+	timestamp?: string | null;
+	elements: number;
+	lines: number;
+	unassigned: number;
+	total_cost_pen: Money;
+}
+
+export interface CadLevelInfo {
+	level: string;
+	elements: number;
+}
+
+export interface ProjectInputs {
+	versions: VersionInputInfo[];
+	cad: {
+		loaded: boolean;
+		total_elements: number;
+		timestamp?: string | null;
+		levels: CadLevelInfo[];
+	};
+	preliminary: {
+		loaded: boolean;
+		rows: number;
+		accepted: number;
+		confirmed: number;
+		review: number;
+		no_match: number;
+		has_file: boolean;
+	};
+	control: {
+		loaded: boolean;
+		rows: number;
+		has_file: boolean;
+	};
+	team: {
+		loaded: boolean;
+		source_file?: string | null;
+		catalog_source: string;
+		apus: number;
+		scenarios: number;
+		seeded_errors: number;
+		labeled_descriptions: number;
+		has_file: boolean;
+	};
+}
+
 export interface Candidate {
 	code: string;
 	name: string;
@@ -117,10 +166,12 @@ export interface ModelBudget {
 export interface PreliminaryLine {
 	row: number;
 	item?: string | null;
+	element_id?: string | null;
 	description_raw: string;
 	unit_raw?: string | null;
 	quantity?: Money | null;
 	unit_price_pen?: Money | null;
+	declared_subtotal_pen?: Money | null;
 	classification: Classification;
 }
 
@@ -128,6 +179,9 @@ export type AlertType =
 	| 'duplicate_element'
 	| 'duplicate_charge'
 	| 'quantity_mismatch'
+	| 'unit_mismatch'
+	| 'price_mismatch'
+	| 'arithmetic_error'
 	| 'ghost_item'
 	| 'omission'
 	| 'unsupported_item'
@@ -331,6 +385,128 @@ export interface SecondOpinion {
 	reason?: string | null;
 	model?: string | null;
 	note?: string | null;
+}
+
+export interface ChatAnswer {
+	answer: string;
+	source: 'ai' | 'deterministic';
+	model?: string | null;
+	verified: boolean;
+	note?: string | null;
+	suggestions: string[];
+	norm_citations?: NormChunk[];
+}
+
+export interface BudgetTotals {
+	direct_cost_pen: Money;
+	gg_pct: number;
+	gg_pen: Money;
+	utility_pct: number;
+	utility_pen: Money;
+	subtotal_pen: Money;
+	igv_pct: number;
+	igv_pen: Money;
+	total_pen: Money;
+}
+
+export interface PhaseScheduleItem {
+	phase_id: string;
+	name: string;
+	start_week: number;
+	duration_weeks: number;
+	color?: string;
+}
+
+export interface PhaseBudget {
+	phase_id: string;
+	name: string;
+	color: string;
+	start_week: number;
+	duration_weeks: number;
+	totals: BudgetTotals;
+	part_count: number;
+	lines_count: number;
+	element_ids: string[];
+	part_codes: string[];
+	top_items: { code: string; name: string; unit: string; quantity: Money; subtotal_pen: Money }[];
+}
+
+export interface CashflowWeek {
+	week: number;
+	weekly_direct_pen: Money;
+	weekly_total_pen: Money;
+	cumulative_total_pen: Money;
+	cumulative_pct: number;
+	active_phases: string[];
+}
+
+export interface PhasesReport {
+	project_id: string;
+	version: string;
+	totals: BudgetTotals;
+	total_weeks: number;
+	phases: PhaseBudget[];
+	cashflow: CashflowWeek[];
+}
+
+export interface RiskBin {
+	min_pen: number;
+	max_pen: number;
+	count: number;
+}
+
+export interface RiskDriver {
+	driver: string;
+	base_pen: Money;
+	volatility_pct: number;
+	usd_sensitive: boolean;
+	low_impact_pen: Money;
+	high_impact_pen: Money;
+	variance_share_pct: number;
+}
+
+export interface RiskReport {
+	project_id: string;
+	version: string;
+	region: string;
+	region_label: string;
+	region_factor: number;
+	usd_pen_rate: number;
+	usd_source: string;
+	bcrp_index_factor: number;
+	iterations: number;
+	seed: number;
+	base_direct_pen: Money;
+	base_total_pen: Money;
+	p50_total_pen: Money;
+	p80_total_pen: Money;
+	p95_total_pen: Money;
+	recommended_contingency_pen: Money;
+	recommended_contingency_pct: number;
+	histogram: RiskBin[];
+	drivers: RiskDriver[];
+	assumptions: string[];
+	ai_brief?: AIText | null;
+}
+
+export interface MarketSnapshot {
+	usd_pen_rate: number;
+	source: string;
+	updated_at: string;
+	live: boolean;
+	bcrp_series?: string | null;
+	regions: Record<string, { label: string; factor: number }>;
+	supplier_note: string;
+	material_benchmarks: { material: string; unit: string; range_pen: string; source: string }[];
+}
+
+export interface NormChunk {
+	chunk_id: string;
+	section: string;
+	title: string;
+	page: number;
+	excerpt: string;
+	score: number;
 }
 
 export interface APU {

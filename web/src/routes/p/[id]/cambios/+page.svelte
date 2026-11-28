@@ -4,6 +4,7 @@
 	import type { AIText as AITextT, BudgetDiff, ElementChange } from '$lib/api/types';
 	import AIText from '$lib/components/AIText.svelte';
 	import Empty from '$lib/components/Empty.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import Kpi from '$lib/components/Kpi.svelte';
 	import { pct, qty, signedSoles, soles, trend } from '$lib/format';
 	import { categoryLabel, GEOMETRY_LABEL } from '$lib/labels';
@@ -22,6 +23,7 @@
 	const STATUS = { added: 'Nuevo', removed: 'Eliminado', modified: 'Modificado' } as const;
 
 	let picked = false; // si el usuario eligió versiones, no se las cambiamos al llegar una nueva
+	let lastLoadedKey = '';
 
 	$effect(() => {
 		void store.revision;
@@ -30,7 +32,11 @@
 		untrack(() => {
 			if (!picked || !to || !vs.includes(to)) to = vs.at(-1);
 			if (!picked || !from || !vs.includes(from) || from === to) from = vs[vs.indexOf(to!) - 1] ?? vs[0];
-			load();
+			const key = `${from}::${to}::${vs.join(',')}`;
+			if (key !== lastLoadedKey) {
+				lastLoadedKey = key;
+				load();
+			}
 		});
 	});
 
@@ -38,6 +44,7 @@
 		picked = true;
 		if (which === 'from') from = v;
 		else to = v;
+		lastLoadedKey = `${from}::${to}::${store.versions.join(',')}`;
 		load();
 	}
 
@@ -69,9 +76,14 @@
 
 {#if store.versions.length < 2}
 	<Empty
-		title="Se necesitan dos versiones"
-		text="Sincroniza v1 desde Revit, modifica el modelo (por ejemplo, extiende un muro) y pulsa «Sincronizar» otra vez: el Budget Diff aparece aquí en vivo."
-	/>
+		icon="diff"
+		title="Se necesitan dos versiones para comparar"
+		text="Sincroniza v1 y luego v2 desde Revit (o sube v1.json y v2.json en Centro de datos): el Budget Diff se calcula aquí automáticamente."
+	>
+		<a class="btn primary" href="/p/{store.id}/datos">
+			<Icon name="database" size={15} /> Ir a Centro de datos
+		</a>
+	</Empty>
 {:else}
 	<div class="row bar">
 		<label>De

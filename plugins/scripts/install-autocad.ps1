@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-  Compila e instala el plugin de KipuBIM en AutoCAD 2025/2026 como paquete de carga automática.
+  Compila e instala el plugin de KipuBIM en AutoCAD 2025/2026/2027 como paquete de carga automática.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File plugins\scripts\install-autocad.ps1

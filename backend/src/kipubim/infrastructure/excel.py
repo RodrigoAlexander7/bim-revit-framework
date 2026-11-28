@@ -1,8 +1,8 @@
-"""Adaptador: lectura de presupuestos en Excel (preliminar del proyectista o control S10).
+"""Adaptador: lectura de presupuestos en Excel (preliminar del proyectista, control S10 o registros Desafío 3).
 
-Se detecta la fila de encabezados buscando columnas tipo "Descripción", "Unidad",
-"Metrado/Cantidad" y "Precio". Las filas sin metrado (títulos de capítulo) se omiten.
-La clasificación de cada fila es del dominio (``domain/preliminary.py``).
+Se detecta la fila de encabezados buscando columnas tipo "Descripción"/"Código partida",
+"Unidad", "Metrado/Cantidad", "Precio" y opcionalmente "ID elemento" y "Parcial declarado".
+Las filas sin metrado (títulos de capítulo) se omiten.
 """
 
 from __future__ import annotations
@@ -18,11 +18,13 @@ from ..domain.classifier import normalize
 from ..domain.preliminary import BudgetRow
 
 _HEADER_KEYS: dict[str, tuple[str, ...]] = {
+    "element_id": ("id elemento", "elementid", "element id"),
     "description": ("descripcion", "partida", "concepto"),
     "unit": ("unidad", "und", "unid", "um"),
     "quantity": ("metrado", "cantidad", "cant"),
     "unit_price": ("precio unitario", "precio", "pu", "p u", "costo unitario"),
-    "item": ("item", "codigo", "cod"),
+    "declared_subtotal": ("parcial declarado", "parcial", "subtotal"),
+    "item": ("codigo partida", "item", "codigo", "cod"),
 }
 
 
@@ -58,21 +60,17 @@ def _find_header(rows: list[tuple]) -> tuple[int, dict[str, int]]:
             field = _match_header(str(value))
             if field and field not in columns:
                 columns[field] = c
-        if "description" in columns and "quantity" in columns:
+        if "quantity" in columns and ("description" in columns or "item" in columns):
             return r, columns
     raise ExcelFormatError(
-        "no se encontró la fila de encabezados (se requieren columnas 'Descripción' y 'Metrado')"
+        "no se encontró la fila de encabezados (se requieren columnas 'Descripción' o 'Código partida' y 'Metrado/Cantidad')"
     )
 
 
 def read_budget_rows(
     source: str | Path | bytes | BinaryIO, sheet: str | None = None
 ) -> list[BudgetRow]:
-    """Filas crudas con metrado: row, item, description, unit, quantity, unit_price.
-
-    ``sheet``: pestaña preferida. Si el archivo la tiene (libro de datos del equipo,
-    ver tools/formato.py) se lee esa; si no (export de S10), la primera hoja.
-    """
+    """Filas crudas con metrado: row, item, description, unit, quantity, unit_price, element_id, declared_subtotal."""
     if isinstance(source, bytes):
         source = io.BytesIO(source)
     wb = load_workbook(source, read_only=True, data_only=True)
@@ -88,19 +86,30 @@ def read_budget_rows(
             return row[i] if i is not None and i < len(row) else None
 
         description = cell("description")
-        quantity = _to_decimal(cell("quantity"))
-        if not description or quantity is None:
-            continue
-        unit = cell("unit")
         item = cell("item")
+        element_id = cell("element_id")
+        quantity = _to_decimal(cell("quantity"))
+        if quantity is None:
+            continue
+        if not description:
+            # Caso 07_Presupuesto_con_Errores.xlsx: no hay columna Descripción, sino ID elemento + Código partida
+            if item is not None and str(item).strip():
+                description = str(item).strip()
+            elif element_id is not None and str(element_id).strip():
+                description = f"Elemento {str(element_id).strip()} (sin código de partida)"
+            else:
+                continue
+        unit = cell("unit")
         out.append(
             {
                 "row": offset,
-                "item": str(item).strip() if item is not None else None,
+                "item": str(item).strip() if item is not None and str(item).strip() else None,
+                "element_id": str(element_id).strip() if element_id is not None and str(element_id).strip() else None,
                 "description": str(description).strip(),
-                "unit": str(unit).strip() if unit is not None else None,
+                "unit": str(unit).strip() if unit is not None and str(unit).strip() else None,
                 "quantity": quantity,
                 "unit_price": _to_decimal(cell("unit_price")),
+                "declared_subtotal": _to_decimal(cell("declared_subtotal")),
             }
         )
     return out

@@ -1,6 +1,8 @@
+using System.Windows.Threading;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using Autodesk.Windows;
 using KipuBim.Connector.Extraction;
 using KipuBim.Connector.Http;
 using KipuBim.Connector.Live;
@@ -16,6 +18,7 @@ namespace KipuBim.AutoCAD;
 internal static class Live
 {
     private static LiveListener? _listener;
+    private static Dispatcher? _uiDispatcher;
 
     public static string? ProjectId { get; private set; }
     public static bool Active => _listener is not null;
@@ -23,14 +26,18 @@ internal static class Live
     public static void Start(string projectId, string serverUrl)
     {
         Stop();
+        // Captura el Dispatcher del hilo principal de AutoCAD (donde vive la cinta WPF y la API).
+        _uiDispatcher = ComponentManager.Ribbon?.Dispatcher
+            ?? System.Windows.Application.Current?.Dispatcher
+            ?? Dispatcher.CurrentDispatcher;
+
         using var api = new KipuApiClient(serverUrl);
         _listener = new LiveListener(api.LiveUrl(projectId, "autocad"));
         _listener.EventReceived += e =>
         {
             if (!e.IsHighlight) return;
             var ids = e.ElementIds.ToList();
-            // La API de AutoCAD solo se usa desde su hilo principal.
-            AcApp.DocumentManager.ExecuteInApplicationContext(_ => Apply(projectId, ids, e.ZoomToFit), null);
+            DispatchToAutoCad(() => Apply(projectId, ids, e.ZoomToFit));
         };
         _listener.Start();
         ProjectId = projectId;
@@ -42,6 +49,43 @@ internal static class Live
         _ = _listener.DisposeAsync().AsTask();
         _listener = null;
         ProjectId = null;
+    }
+
+    /// <summary>
+    /// ExecuteInApplicationContext debe invocarse desde el hilo UI de AutoCAD; de lo contrario,
+    /// al disparar OnIdle/RibbonPaletteSet WPF lanza InvalidOperationException por acceso cross-thread.
+    /// </summary>
+    private static void DispatchToAutoCad(Action action)
+    {
+        var dispatcher = _uiDispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+
+        void RunOnUi()
+        {
+            try
+            {
+                AcApp.DocumentManager.ExecuteInApplicationContext(_ =>
+                {
+                    try
+                    {
+                        action();
+                    }
+                    catch (Autodesk.AutoCAD.Runtime.Exception)
+                    {
+                        // Si el documento está ocupado o cerrándose, se ignora sin tumbar AutoCAD.
+                    }
+                }, null);
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception)
+            {
+                // Ignora si no hay contexto de aplicación activo.
+            }
+        }
+
+        if (dispatcher.CheckAccess())
+            RunOnUi();
+        else
+            _ = dispatcher.BeginInvoke(DispatcherPriority.Normal, RunOnUi);
     }
 
     /// <summary>"DXF-8C" → handle 0x8C. Ids de Revit (solo números, sin prefijo) no aplican aquí.</summary>
@@ -65,18 +109,28 @@ internal static class Live
         }
 
         var extents = new Extents3d();
+        var hasExtents = false;
         using (var tr = db.TransactionManager.StartTransaction())
         {
             foreach (var oid in found)
             {
                 if (tr.GetObject(oid, OpenMode.ForRead) is not Entity ent) continue;
                 ent.Highlight();
-                extents.AddExtents(ent.GeometricExtents);
+                try
+                {
+                    extents.AddExtents(ent.GeometricExtents);
+                    hasExtents = true;
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception)
+                {
+                    // Algunas entidades (p. ej. vacías) no tienen GeometricExtents.
+                }
             }
             tr.Commit();
         }
         doc.Editor.SetImpliedSelection([.. found]);
-        if (zoom) ZoomTo(doc, extents);
+        if (zoom && hasExtents) ZoomTo(doc, extents);
+        doc.Editor.UpdateScreen();
         doc.Editor.WriteMessage($"\nKipuBIM: {found.Count} entidad(es) resaltada(s) desde la Web App.\n");
     }
 

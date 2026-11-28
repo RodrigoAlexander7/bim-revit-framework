@@ -43,7 +43,7 @@ cd backend && uv sync && uv run kipubim-serve
 
 3. *(Opcional)* Poner la clave de Gemini en `backend/.env` (`GEMINI_API_KEY=…`). Sin clave, todo funciona igual con informes de plantilla.
 
-4. En la web: crear el proyecto → pestaña **Datos** → subir `backend/samples/kipubim_datos_ejemplo.xlsx`, `v1.json` y `plano_nivel2.dxf` (Nivel 2, cota 3, altura 2.5) → después `v2.json`.
+4. En la web: crear el proyecto → **Centro de datos** (flujo guiado en 4 pasos con estado persistente, vista previa y descargas) → subir el paquete oficial del Desafío 3 en `datos/desafio3/` (`kipubim_datos_desafio3.xlsx`, `v1_desafio3.json`, `plano_desafio3_n1.dxf`, `v2_desafio3.json`, `cronograma_desafio3.xlsx`) o los ejemplos de `backend/samples/`. Incluye **Vista por Rol** (`Todos` / `Técnico` / `Costos` / `Gerencia`), **Fases y Cronograma Gantt + Curva S**, **Riesgos Monte Carlo + BCRP + RAG de la Norma R.D. 073-2010**, **Asistente IA con citas normativas** y **Exportación dual de Expediente Técnico (Excel `.xlsx` + PDF compilado con Typst)**.
 
 En Windows, con Revit o AutoCAD, instalar los plugins (ver [plugins/README.md](plugins/README.md)):
 
@@ -55,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File plugins\scripts\install-revit.ps1 -Revi
 
 | Parte | Pruebas | Comando |
 | :--- | :--- | :--- |
-| Backend | 86 (incluye 34 de la regla de arquitectura y el flujo completo con mocks: 7/7 errores sembrados detectados) | `cd backend && uv run pytest` |
+| Backend | 93 (incluye 39 de la regla de arquitectura, flujo Desafío 3 completo, auditoría 5/5, Fases/Gantt, Riesgos Monte Carlo, RAG normativo y exportación Excel/Typst PDF) | `cd backend && uv run pytest` |
 | Web | 9 + chequeo de tipos | `cd web && pnpm test && pnpm check` |
 | Plugins | 32 (núcleo compartido) | `dotnet test plugins/tests/KipuBim.Connector.Tests` |
 

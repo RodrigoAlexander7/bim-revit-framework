@@ -1,0 +1,1018 @@
+{
+  "_origen": "Catálogo oficial Hackathon BIM + IA UNSA 2026 — Desafío 3 (34 partidas EST/ARQ/SAN/ELE).",
+  "apus": [
+    {
+      "code": "EST-001",
+      "name": "Excavación manual",
+      "unit": "m3",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "55.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 1.8,
+      "components": {
+        "mano_obra_pen": "42.00",
+        "materiales_pen": "0.00",
+        "equipos_pen": "13.00"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Estructuras: Movimiento de tierras",
+      "aliases": [
+        "excavacion manual",
+        "excav. manual",
+        "excavacion zanjas"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "EST-002",
+      "name": "Concreto en cimentaciones",
+      "unit": "m3",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "420.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 3.4,
+      "components": {
+        "mano_obra_pen": "92.00",
+        "materiales_pen": "298.00",
+        "equipos_pen": "30.00"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Estructuras: Concreto en cimentaciones",
+      "aliases": [
+        "concreto cimentaciones",
+        "c°a° cimentaciones",
+        "concreto zapatas"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "EST-003",
+      "name": "Concreto en columnas",
+      "unit": "m3",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "510.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 4.2,
+      "components": {
+        "mano_obra_pen": "115.00",
+        "materiales_pen": "355.00",
+        "equipos_pen": "40.00"
+      },
+      "norm_reference": "PDF D3 pp. 4-6 — Concreto columnas f'c=28 MPa (sección × altura libre)",
+      "aliases": [
+        "concreto columnas",
+        "conc. columnas fc 28",
+        "columna c-01 concreto",
+        "c°a° columnas"
+      ],
+      "quantity_formula": "volume_m3",
+      "applies_to": {
+        "categories": [
+          "Structural Columns",
+          "OST_StructuralColumns"
+        ],
+        "material_keywords": [
+          "concreto"
+        ]
+      },
+      "ghost_dependencies": [
+        {
+          "code": "EST-007",
+          "name": "Encofrado de columnas",
+          "formula": "lateral_area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 5: perímetro × altura libre (sin deducir encuentros; simplificación académica)."
+        },
+        {
+          "code": "EST-006",
+          "name": "Acero de refuerzo",
+          "formula": "volume_m3 * 120",
+          "unit": "kg",
+          "condition": "if_rebar_not_modeled",
+          "assumption": "PDF D3 p. 5: cuantía estimada opcional de 120 kg/m³ para columnas."
+        }
+      ]
+    },
+    {
+      "code": "EST-004",
+      "name": "Concreto en vigas",
+      "unit": "m3",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "490.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 4.0,
+      "components": {
+        "mano_obra_pen": "110.00",
+        "materiales_pen": "342.00",
+        "equipos_pen": "38.00"
+      },
+      "norm_reference": "PDF D3 pp. 4-6 — Concreto vigas f'c=28 MPa (luz libre × ancho × (peralte − e_losa))",
+      "aliases": [
+        "concreto vigas",
+        "conc. vigas fc 28",
+        "viga v-01 concreto",
+        "c°a° vigas"
+      ],
+      "quantity_formula": "volume_m3",
+      "applies_to": {
+        "categories": [
+          "Structural Framing",
+          "OST_StructuralFraming"
+        ],
+        "material_keywords": [
+          "concreto"
+        ]
+      },
+      "ghost_dependencies": [
+        {
+          "code": "EST-008",
+          "name": "Encofrado de vigas",
+          "formula": "lateral_area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 5: luz libre × [ancho + 2 × (peralte − espesor losa)]."
+        },
+        {
+          "code": "EST-006",
+          "name": "Acero de refuerzo",
+          "formula": "volume_m3 * 140",
+          "unit": "kg",
+          "condition": "if_rebar_not_modeled",
+          "assumption": "PDF D3 p. 5: cuantía estimada opcional de 140 kg/m³ para vigas."
+        }
+      ]
+    },
+    {
+      "code": "EST-005",
+      "name": "Concreto en losas",
+      "unit": "m3",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "470.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 3.8,
+      "components": {
+        "mano_obra_pen": "102.00",
+        "materiales_pen": "333.00",
+        "equipos_pen": "35.00"
+      },
+      "norm_reference": "PDF D3 pp. 4-6 — Concreto losas f'c=28 MPa ((área bruta − huecos) × espesor)",
+      "aliases": [
+        "concreto losas",
+        "conc. losa maciza",
+        "losa l-01 concreto",
+        "c°a° losas"
+      ],
+      "quantity_formula": "volume_m3",
+      "applies_to": {
+        "categories": [
+          "Floors",
+          "OST_Floors"
+        ],
+        "material_keywords": [
+          "concreto"
+        ]
+      },
+      "ghost_dependencies": [
+        {
+          "code": "EST-009",
+          "name": "Encofrado de losas",
+          "formula": "lateral_area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 5: área neta de losa menos proyección de vigas libres y columnas."
+        },
+        {
+          "code": "EST-006",
+          "name": "Acero de refuerzo",
+          "formula": "volume_m3 * 90",
+          "unit": "kg",
+          "condition": "if_rebar_not_modeled",
+          "assumption": "PDF D3 p. 5: cuantía estimada opcional de 90 kg/m³ para losas."
+        }
+      ]
+    },
+    {
+      "code": "EST-006",
+      "name": "Acero de refuerzo",
+      "unit": "kg",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "6.50",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.06,
+      "components": {
+        "mano_obra_pen": "1.50",
+        "materiales_pen": "4.80",
+        "equipos_pen": "0.20"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Acero de refuerzo (cuantías 120/140/90 kg/m³; V02 S/ 7.20/kg)",
+      "aliases": [
+        "acero corrugado",
+        "fierro de refuerzo",
+        "acero estructural fy 4200"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "EST-007",
+      "name": "Encofrado de columnas",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "85.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 1.6,
+      "components": {
+        "mano_obra_pen": "46.00",
+        "materiales_pen": "35.00",
+        "equipos_pen": "4.00"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Encofrado de columnas (perímetro × altura libre)",
+      "aliases": [
+        "encof. columnas",
+        "encofrado y desencofrado columnas"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "EST-008",
+      "name": "Encofrado de vigas",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "80.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 1.5,
+      "components": {
+        "mano_obra_pen": "43.00",
+        "materiales_pen": "33.00",
+        "equipos_pen": "4.00"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Encofrado de vigas (fondo y caras libres bajo losa)",
+      "aliases": [
+        "encof. vigas",
+        "encofrado y desencofrado vigas"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "EST-009",
+      "name": "Encofrado de losas",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "65.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 1.2,
+      "components": {
+        "mano_obra_pen": "35.00",
+        "materiales_pen": "27.00",
+        "equipos_pen": "3.00"
+      },
+      "norm_reference": "PDF D3 pp. 5-6 — Encofrado de losas (área neta descontando vigas y columnas)",
+      "aliases": [
+        "encof. losas",
+        "encofrado de techo",
+        "encofrado y desencofrado losas"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-001",
+      "name": "Muro de ladrillo de 15 cm",
+      "unit": "m2",
+      "source": "06_APU.xlsx / PDF D3 p. 9 (nov-2026)",
+      "unit_price_pen": "95.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 1.6,
+      "components": {
+        "mano_obra_pen": "36.00",
+        "materiales_pen": "56.00",
+        "equipos_pen": "3.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8-9 — Muro de ladrillo 15 cm (área bruta menos vanos por id_anfitrion)",
+      "aliases": [
+        "muro ladrillo 15cm",
+        "muro exterior ladrillo",
+        "albanileria ladrillo 15 cm",
+        "tabique ladrillo"
+      ],
+      "quantity_formula": "area_m2",
+      "applies_to": {
+        "categories": [
+          "Walls",
+          "OST_Walls"
+        ],
+        "material_keywords": [
+          "ladrillo"
+        ]
+      },
+      "ghost_dependencies": [
+        {
+          "code": "ARQ-002",
+          "name": "Tarrajeo interior",
+          "formula": "area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 8: tarrajeo interior sobre área neta del muro (una cara interior en M01/M02)."
+        },
+        {
+          "code": "ARQ-003",
+          "name": "Tarrajeo exterior",
+          "formula": "area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 8: tarrajeo exterior sobre área neta del muro (una cara exterior en M01/M02)."
+        },
+        {
+          "code": "ARQ-004",
+          "name": "Pintura interior",
+          "formula": "area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 8: pintura interior sobre área neta del muro (una cara interior en M01/M02)."
+        },
+        {
+          "code": "ARQ-005",
+          "name": "Pintura exterior",
+          "formula": "area_m2",
+          "unit": "m2",
+          "assumption": "PDF D3 p. 8: pintura exterior sobre área neta del muro (una cara exterior en M01/M02)."
+        }
+      ]
+    },
+    {
+      "code": "ARQ-002",
+      "name": "Tarrajeo interior",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "38.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.9,
+      "components": {
+        "mano_obra_pen": "23.00",
+        "materiales_pen": "13.50",
+        "equipos_pen": "1.50"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Tarrajeo interior (área neta cara interior)",
+      "aliases": [
+        "tarrajeo muros interior",
+        "revoque interior",
+        "tarr. int."
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-003",
+      "name": "Tarrajeo exterior",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "45.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 1.1,
+      "components": {
+        "mano_obra_pen": "27.50",
+        "materiales_pen": "15.00",
+        "equipos_pen": "2.50"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Tarrajeo exterior (área neta cara exterior)",
+      "aliases": [
+        "tarrajeo fachada",
+        "tarrajeo muros exterior",
+        "tarr. ext."
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-004",
+      "name": "Pintura interior",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "18.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.35,
+      "components": {
+        "mano_obra_pen": "9.50",
+        "materiales_pen": "7.80",
+        "equipos_pen": "0.70"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Pintura interior (área neta cara interior)",
+      "aliases": [
+        "pintura latex interior",
+        "pint. interior muros"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-005",
+      "name": "Pintura exterior",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "24.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 0.45,
+      "components": {
+        "mano_obra_pen": "12.50",
+        "materiales_pen": "10.50",
+        "equipos_pen": "1.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Pintura exterior (área neta cara exterior)",
+      "aliases": [
+        "pintura fachada",
+        "pintura latex exterior",
+        "pint. exterior muros"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-006",
+      "name": "Piso cerámico",
+      "unit": "m2",
+      "source": "06_APU.xlsx / PDF D3 p. 6 (nov-2026)",
+      "unit_price_pen": "85.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.9,
+      "components": {
+        "mano_obra_pen": "20.50",
+        "materiales_pen": "64.50",
+        "equipos_pen": "0.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Piso cerámico (área neta declarada)",
+      "aliases": [
+        "piso ceramico",
+        "ceramico piso",
+        "piso sala comedor ceramico",
+        "piso dormitorio ceramico"
+      ],
+      "quantity_formula": "area_m2",
+      "applies_to": {
+        "categories": [
+          "Floors",
+          "OST_Floors"
+        ],
+        "material_keywords": [
+          "cerámic",
+          "ceramic"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-007",
+      "name": "Piso porcelanato",
+      "unit": "m2",
+      "source": "06_APU.xlsx / PDF D3 pp. 6, 10 (nov-2026)",
+      "unit_price_pen": "125.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 1.1,
+      "components": {
+        "mano_obra_pen": "25.00",
+        "materiales_pen": "100.00",
+        "equipos_pen": "0.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 10 — Piso porcelanato (área neta declarada; cambio V02 en P01)",
+      "aliases": [
+        "piso porcelanato",
+        "porcelanato sala comedor",
+        "revestimiento porcelanato"
+      ],
+      "quantity_formula": "area_m2",
+      "applies_to": {
+        "categories": [
+          "Floors",
+          "OST_Floors"
+        ],
+        "material_keywords": [
+          "porcelanat"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-008",
+      "name": "Contrazócalo cerámico",
+      "unit": "m",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "22.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.35,
+      "components": {
+        "mano_obra_pen": "9.00",
+        "materiales_pen": "12.50",
+        "equipos_pen": "0.50"
+      },
+      "norm_reference": "PDF D3 p. 6 — Contrazócalo cerámico (fuera de alcance V01/V02)",
+      "aliases": [
+        "contrazocalo ceramico",
+        "zocalo ceramico"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-009",
+      "name": "Puerta de madera",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "650.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 6.0,
+      "components": {
+        "mano_obra_pen": "160.00",
+        "materiales_pen": "475.00",
+        "equipos_pen": "15.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8 — Puerta de madera (por unidad; 0.90 × 2.10 m)",
+      "aliases": [
+        "puerta madera",
+        "puerta contraplacada",
+        "puerta d01"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Doors",
+          "OST_Doors"
+        ],
+        "material_keywords": [
+          "madera"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-010",
+      "name": "Ventana de aluminio y vidrio",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "380.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 3.0,
+      "components": {
+        "mano_obra_pen": "85.00",
+        "materiales_pen": "285.00",
+        "equipos_pen": "10.00"
+      },
+      "norm_reference": "PDF D3 pp. 6, 8, 10 — Ventana de aluminio y vidrio (área del vano: ancho × alto)",
+      "aliases": [
+        "ventana aluminio vidrio",
+        "ventana sistema nova",
+        "ventana w01"
+      ],
+      "quantity_formula": "area_m2",
+      "applies_to": {
+        "categories": [
+          "Windows",
+          "OST_Windows"
+        ],
+        "material_keywords": [
+          "aluminio",
+          "vidrio"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ARQ-011",
+      "name": "Impermeabilización de cubierta",
+      "unit": "m2",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "55.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.7,
+      "components": {
+        "mano_obra_pen": "18.00",
+        "materiales_pen": "35.00",
+        "equipos_pen": "2.00"
+      },
+      "norm_reference": "PDF D3 p. 6 — Impermeabilización de cubierta (fuera de alcance V01/V02)",
+      "aliases": [
+        "impermeabilizacion techo",
+        "impermeabilizacion azotea"
+      ],
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-001",
+      "name": "Tubería de agua fría ½\"",
+      "unit": "m",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "18.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.3,
+      "components": {
+        "mano_obra_pen": "8.00",
+        "materiales_pen": "9.50",
+        "equipos_pen": "0.50"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Tubería de agua fría 1/2\" (longitud en m)",
+      "aliases": [
+        "tuberia agua fria 1/2",
+        "tubo pvc agua 1/2",
+        "red agua fria 1/2"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Pipes",
+          "OST_PipeCurves"
+        ],
+        "material_keywords": [
+          "agua fría ½",
+          "agua fria 1/2"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-002",
+      "name": "Tubería de agua fría ¾\"",
+      "unit": "m",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "25.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.38,
+      "components": {
+        "mano_obra_pen": "10.00",
+        "materiales_pen": "14.20",
+        "equipos_pen": "0.80"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Tubería de agua fría 3/4\" (longitud en m)",
+      "aliases": [
+        "tuberia agua fria 3/4",
+        "tubo pvc agua 3/4",
+        "red agua fria 3/4"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Pipes",
+          "OST_PipeCurves"
+        ],
+        "material_keywords": [
+          "agua fría ¾",
+          "agua fria 3/4"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-003",
+      "name": "Tubería de desagüe 2\"",
+      "unit": "m",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "32.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.45,
+      "components": {
+        "mano_obra_pen": "12.50",
+        "materiales_pen": "18.50",
+        "equipos_pen": "1.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Tubería de desagüe 2\" (longitud en m)",
+      "aliases": [
+        "tuberia desague 2",
+        "tubo pvc desague 2",
+        "red desague 2"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Pipes",
+          "OST_PipeCurves"
+        ],
+        "material_keywords": [
+          "desagüe 2",
+          "desague 2"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-004",
+      "name": "Tubería de desagüe 4\"",
+      "unit": "m",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "55.00",
+      "waste_factor_pct": 5.0,
+      "labor_hours_per_unit": 0.65,
+      "components": {
+        "mano_obra_pen": "19.00",
+        "materiales_pen": "34.50",
+        "equipos_pen": "1.50"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Tubería de desagüe 4\" (longitud en m)",
+      "aliases": [
+        "tuberia desague 4",
+        "tubo pvc desague 4",
+        "red desague 4"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Pipes",
+          "OST_PipeCurves"
+        ],
+        "material_keywords": [
+          "desagüe 4",
+          "desague 4"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-005",
+      "name": "Inodoro",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "480.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 3.5,
+      "components": {
+        "mano_obra_pen": "95.00",
+        "materiales_pen": "375.00",
+        "equipos_pen": "10.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Inodoro (por unidad)",
+      "aliases": [
+        "inodoro loza",
+        "aparato sanitario inodoro",
+        "wc inodoro"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Plumbing Fixtures",
+          "OST_PlumbingFixtures"
+        ],
+        "material_keywords": [
+          "inodoro"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-006",
+      "name": "Lavatorio",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "350.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 2.8,
+      "components": {
+        "mano_obra_pen": "75.00",
+        "materiales_pen": "267.00",
+        "equipos_pen": "8.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Lavatorio (por unidad)",
+      "aliases": [
+        "lavatorio loza",
+        "lavamanos",
+        "aparato sanitario lavatorio"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Plumbing Fixtures",
+          "OST_PlumbingFixtures"
+        ],
+        "material_keywords": [
+          "lavatorio"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-007",
+      "name": "Lavadero de cocina",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "420.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 3.0,
+      "components": {
+        "mano_obra_pen": "85.00",
+        "materiales_pen": "325.00",
+        "equipos_pen": "10.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Lavadero de cocina (por unidad)",
+      "aliases": [
+        "lavadero cocina acero inoxidable",
+        "fregadero cocina"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Plumbing Fixtures",
+          "OST_PlumbingFixtures"
+        ],
+        "material_keywords": [
+          "lavadero"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "SAN-008",
+      "name": "Ducha",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "280.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 2.4,
+      "components": {
+        "mano_obra_pen": "65.00",
+        "materiales_pen": "208.00",
+        "equipos_pen": "7.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Ducha (por unidad)",
+      "aliases": [
+        "ducha cromada",
+        "mezcladora ducha"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Plumbing Fixtures",
+          "OST_PlumbingFixtures"
+        ],
+        "material_keywords": [
+          "ducha"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-001",
+      "name": "Salida de alumbrado",
+      "unit": "pto",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "110.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 1.8,
+      "components": {
+        "mano_obra_pen": "48.00",
+        "materiales_pen": "59.00",
+        "equipos_pen": "3.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Salida de alumbrado (por punto; no duplicar con luminaria)",
+      "aliases": [
+        "salida alumbrado techo",
+        "punto de luz",
+        "centro de luz"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "alumbrado"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-002",
+      "name": "Salida de tomacorriente",
+      "unit": "pto",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "125.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 2.0,
+      "components": {
+        "mano_obra_pen": "52.00",
+        "materiales_pen": "69.50",
+        "equipos_pen": "3.50"
+      },
+      "norm_reference": "PDF D3 pp. 7-8, 10 — Salida de tomacorriente (por punto; 8 en V01 → 12 en V02)",
+      "aliases": [
+        "salida tomacorriente doble",
+        "punto tomacorriente",
+        "toma electrica"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "tomacorriente"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-003",
+      "name": "Salida de interruptor",
+      "unit": "pto",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "85.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 1.4,
+      "components": {
+        "mano_obra_pen": "38.00",
+        "materiales_pen": "44.50",
+        "equipos_pen": "2.50"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Salida de interruptor (por punto)",
+      "aliases": [
+        "salida interruptor simple",
+        "punto interruptor"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "interruptor"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-004",
+      "name": "Tablero de distribución",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "850.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 8.0,
+      "components": {
+        "mano_obra_pen": "210.00",
+        "materiales_pen": "620.00",
+        "equipos_pen": "20.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Tablero de distribución (por unidad)",
+      "aliases": [
+        "tablero distribucion electrico",
+        "tablero general dpto"
+      ],
+      "quantity_formula": "1",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "tablero"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-005",
+      "name": "Luminaria LED",
+      "unit": "und",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "95.00",
+      "waste_factor_pct": 0.0,
+      "labor_hours_per_unit": 0.9,
+      "components": {
+        "mano_obra_pen": "25.00",
+        "materiales_pen": "68.00",
+        "equipos_pen": "2.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Luminaria LED (por unidad; distinta a salida de alumbrado)",
+      "aliases": [
+        "artefacto luminaria led",
+        "panel led",
+        "lampara led"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "luminaria"
+        ]
+      },
+      "ghost_dependencies": []
+    },
+    {
+      "code": "ELE-006",
+      "name": "Salida de comunicaciones",
+      "unit": "pto",
+      "source": "05_Catalogo_de_Partidas.xlsx / PDF D3 pp. 6-7 (nov-2026)",
+      "unit_price_pen": "120.00",
+      "waste_factor_pct": 3.0,
+      "labor_hours_per_unit": 1.8,
+      "components": {
+        "mano_obra_pen": "50.00",
+        "materiales_pen": "67.00",
+        "equipos_pen": "3.00"
+      },
+      "norm_reference": "PDF D3 pp. 7-8 — Salida de comunicaciones (por punto)",
+      "aliases": [
+        "salida comunicaciones data",
+        "punto internet tv",
+        "salida telecomunicaciones"
+      ],
+      "quantity_formula": "length_m",
+      "applies_to": {
+        "categories": [
+          "Electrical Fixtures",
+          "OST_ElectricalFixtures"
+        ],
+        "material_keywords": [
+          "comunicaciones"
+        ]
+      },
+      "ghost_dependencies": []
+    }
+  ]
+}

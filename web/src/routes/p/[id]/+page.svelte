@@ -4,6 +4,7 @@
 	import AIText from '$lib/components/AIText.svelte';
 	import AlertItem from '$lib/components/AlertItem.svelte';
 	import Empty from '$lib/components/Empty.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import Kpi from '$lib/components/Kpi.svelte';
 	import { pct, signedSoles, soles, trend } from '$lib/format';
 	import { ALERT_FAMILY, FAMILY_LABEL } from '$lib/labels';
@@ -57,14 +58,31 @@
 	<p class="muted">Cargando proyecto…</p>
 {:else if !store.hasModel}
 	<Empty
-		title="Este proyecto todavía no tiene un modelo"
-		text="Pulsa «Sincronizar con KipuBIM» en Revit (el plugin usa el Número de proyecto «{store.id}»), o carga los datos desde la pestaña Datos."
+		icon="layout-dashboard"
+		title="Este proyecto todavía no tiene un modelo 3D"
+		text="Sincroniza desde Revit (Número de proyecto «{store.id}») o sube v1.json en Centro de datos. Ya tienes {store.readinessCount}/4 insumos cargados."
 	>
-		<a class="btn primary" href="/p/{store.id}/datos">Ir a Datos</a>
+		<a class="btn primary" href="/p/{store.id}/datos">
+			<Icon name="database" size={15} /> Ir a Centro de datos
+		</a>
+		{#if store.hasCad}
+			<a class="btn" href="/p/{store.id}/modelo">
+				<Icon name="box" size={15} /> Ver plano 2D en Visor
+			</a>
+		{/if}
+		{#if store.hasPreliminary}
+			<a class="btn" href="/p/{store.id}/auditoria">
+				<Icon name="shield" size={15} /> Revisar Excel preliminar
+			</a>
+		{/if}
 	</Empty>
 {:else}
 	<div class="kpis">
-		<Kpi label="Presupuesto {store.version}" value={soles(store.audit?.total_cost_pen)} hint="{store.budget?.lines.length ?? 0} líneas trazables al ElementId" />
+		<Kpi
+			label="Presupuesto total {store.version} (c/ IGV)"
+			value={soles(store.budgetPie.total)}
+			hint="CD {soles(store.audit?.total_cost_pen)} · GG {store.ggPct}% · U {store.utilityPct}% · IGV {store.igvPct}%"
+		/>
 		<Kpi
 			label="Variación vs. anterior"
 			value={store.audit?.delta_vs_previous_pen ? signedSoles(store.audit.delta_vs_previous_pen) : '—'}

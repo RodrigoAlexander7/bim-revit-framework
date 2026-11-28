@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { api, ApiError } from '$lib/api/client';
-	import type { ContrastTable } from '$lib/api/types';
+	import type { ContrastTable, PreliminaryLine } from '$lib/api/types';
 	import Empty from '$lib/components/Empty.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import Kpi from '$lib/components/Kpi.svelte';
 	import { pct, qty, soles } from '$lib/format';
 	import { useProject } from '$lib/stores/project.svelte';
@@ -10,13 +11,23 @@
 	const store = useProject();
 	let tolerance = $state(2);
 	let table = $state<ContrastTable | null>(null);
+	let controlLines = $state<PreliminaryLine[] | null>(null);
 	let missing = $state(false);
 	let error = $state<string | null>(null);
 
 	$effect(() => {
 		void store.revision;
 		const tol = tolerance;
-		if (!store.hasModel) return;
+		if (!store.hasModel) {
+			table = null;
+			if (store.hasControl) {
+				api.control(store.id).then((l) => (controlLines = l)).catch(() => (controlLines = null));
+			} else {
+				controlLines = null;
+			}
+			return;
+		}
+		controlLines = null;
 		api
 			.contrast(store.id, store.version, tol)
 			.then((t) => ((table = t), (missing = false), (error = null)))
@@ -28,16 +39,119 @@
 	});
 
 	const okRows = $derived(table?.rows.filter((r) => r.within_tolerance).length ?? 0);
+
+	function exportCsv() {
+		if (!table) return;
+		const esc = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+		const header = [
+			'Codigo',
+			'Partida',
+			'Unidad',
+			'Metrado_KipuBIM',
+			'Metrado_Control',
+			'Diff_Metrado_Pct',
+			'Parcial_KipuBIM',
+			'Parcial_Control',
+			'Diff_Parcial_Pct',
+			'En_Tolerancia'
+		];
+		const rows = table.rows.map((r) =>
+			[
+				r.code,
+				r.name,
+				r.unit,
+				r.kipubim_quantity,
+				r.control_quantity ?? '',
+				r.quantity_diff_pct ?? '',
+				r.kipubim_subtotal_pen,
+				r.control_subtotal_pen ?? '',
+				r.subtotal_diff_pct ?? '',
+				r.within_tolerance === true ? 'SI' : r.within_tolerance === false ? 'NO' : 'SIN_CONTROL'
+			]
+				.map(esc)
+				.join(',')
+		);
+		const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+		const a = document.createElement('a');
+		a.href = URL.createObjectURL(blob);
+		a.download = `${store.id}_contraste_s10_${store.version ?? 'v1'}.csv`;
+		a.click();
+		URL.revokeObjectURL(a.href);
+	}
 </script>
 
-{#if !store.hasModel}
-	<Empty title="Sin presupuesto" text="Sincroniza un modelo para compararlo con el presupuesto de control." />
+{#if !store.hasModel && !store.hasControl}
+	<Empty
+		icon="scale"
+		title="Sin datos para contrastar"
+		text="Sincroniza un modelo 3D y sube tu presupuesto de control (S10/Excel) en Centro de datos para ver la tabla de contraste."
+	>
+		<a class="btn primary" href="/p/{store.id}/datos">
+			<Icon name="database" size={15} /> Ir a Centro de datos
+		</a>
+	</Empty>
+{:else if !store.hasModel && controlLines}
+	<div class="grid">
+		<div class="banner warn">
+			<Icon name="alert" size={18} />
+			<span>
+				<b>Tienes {controlLines.length} partidas del presupuesto de control cargadas.</b> Sincroniza el modelo 3D (Revit o JSON) en Centro de datos para calcular la tabla comparativa KipuBIM vs. S10.
+			</span>
+			<span class="spacer"></span>
+			<a class="btn small primary" href="/p/{store.id}/datos">Cargar modelo 3D →</a>
+		</div>
+
+		<section class="card card-pad">
+			<div class="section-title">
+				<h3>Presupuesto de control cargado ({controlLines.length} filas)</h3>
+				<span class="spacer"></span>
+				{#if store.inputs?.control.has_file}
+					<a class="btn small" href={api.downloadUrl.control(store.id)} download>
+						<Icon name="download" size={14} /> Descargar Excel
+					</a>
+				{/if}
+			</div>
+			<div class="scroll-x">
+				<table>
+					<thead>
+						<tr>
+							<th>Fila</th>
+							<th>Descripción en Excel/S10</th>
+							<th class="num">Metrado</th>
+							<th class="num">P. Unitario</th>
+							<th>Partida mapeada</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each controlLines as l}
+							<tr>
+								<td class="mono">{l.row}</td>
+								<td>{l.description_raw}</td>
+								<td class="num">{qty(l.quantity, l.unit_raw ?? '')}</td>
+								<td class="num">{l.unit_price_pen ? soles(l.unit_price_pen) : '—'}</td>
+								<td>
+									{#if l.classification.code}
+										<span class="mono">{l.classification.code}</span> · {l.classification.name}
+									{:else}
+										<span class="faint">Sin coincidencia</span>
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</div>
 {:else if missing}
 	<Empty
+		icon="scale"
 		title="Falta el presupuesto de control"
-		text="Christian lo llena en la pestaña «Presupuesto control» del libro del equipo (o sube un export de S10/Excel en Datos)."
+		text="Sube el presupuesto manual de control (S10/Excel) en Centro de datos para contrastar contra el presupuesto BIM."
 	>
-		<a class="btn primary" href="/p/{store.id}/datos">Ir a Datos</a>
+		<a class="btn primary" href="/p/{store.id}/datos">
+			<Icon name="database" size={15} /> Ir a Centro de datos
+		</a>
 	</Empty>
 {:else if error}
 	<p class="error">{error}</p>
@@ -45,9 +159,12 @@
 	<div class="row bar">
 		<div>
 			<h2>Tabla de contraste KipuBIM vs. control (S10/Excel)</h2>
-			<p class="muted">Procedimiento de contraste exigido por las bases: mismos metrados y precios, comparados partida por partida.</p>
+			<p class="muted">Comparación partida por partida de metrados y montos con tolerancia explícita.</p>
 		</div>
 		<span class="spacer"></span>
+		<button class="btn small" onclick={exportCsv}>
+			<Icon name="download" size={14} /> Exportar CSV
+		</button>
 		<label class="tol">Tolerancia <input type="number" min="0" max="20" step="0.5" bind:value={tolerance} /> %</label>
 	</div>
 
@@ -62,8 +179,14 @@
 		<table>
 			<thead>
 				<tr>
-					<th>Partida</th><th class="num">Metrado KipuBIM</th><th class="num">Metrado control</th><th class="num">Δ metrado</th>
-					<th class="num">Parcial KipuBIM</th><th class="num">Parcial control</th><th class="num">Δ</th><th></th>
+					<th>Partida</th>
+					<th class="num">Metrado KipuBIM</th>
+					<th class="num">Metrado control</th>
+					<th class="num">Δ metrado</th>
+					<th class="num">Parcial KipuBIM</th>
+					<th class="num">Parcial control</th>
+					<th class="num">Δ</th>
+					<th>Estado</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -77,9 +200,13 @@
 						<td class="num">{soles(r.control_subtotal_pen)}</td>
 						<td class="num">{pct(r.subtotal_diff_pct, true)}</td>
 						<td>
-							{#if r.within_tolerance === true}<span class="chip ok">✓</span>
-							{:else if r.within_tolerance === false}<span class="chip high">fuera</span>
-							{:else}<span class="chip">sin control</span>{/if}
+							{#if r.within_tolerance === true}
+								<span class="chip ok"><Icon name="check" size={11} /> OK</span>
+							{:else if r.within_tolerance === false}
+								<span class="chip high">fuera</span>
+							{:else}
+								<span class="chip">sin control</span>
+							{/if}
 						</td>
 					</tr>
 				{/each}
