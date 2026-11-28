@@ -4,17 +4,25 @@
  */
 import type {
 	AIText,
+	Alert,
 	APU,
 	AuditResponse,
 	BudgetDiff,
+	ChatAnswer,
 	ContrastTable,
 	DxfReport,
 	ExamResult,
 	Health,
+	MarketSnapshot,
 	ModelBudget,
 	NoBimEstimate,
+	NormChunk,
+	PhaseScheduleItem,
+	PhasesReport,
 	PreliminaryLine,
+	ProjectInputs,
 	ProjectSummary,
+	RiskReport,
 	Scenario,
 	ScenarioResult,
 	SecondOpinion,
@@ -126,9 +134,43 @@ export const api = {
 	teamData: () => request<TeamData>('GET', `${v1}/team-data`),
 
 	preliminary: (id: string) => request<PreliminaryLine[]>('GET', `${p(id)}/preliminary`),
+	control: (id: string) => request<PreliminaryLine[]>('GET', `${p(id)}/control`),
+	inputs: (id: string) => request<ProjectInputs>('GET', `${p(id)}/inputs`),
 	confirm: (id: string, row: number, code: string) =>
 		request<PreliminaryLine>('POST', `${p(id)}/preliminary/${row}/confirm`, { json: { code } }),
 	secondOpinion: (id: string, row: number) => request<SecondOpinion>('POST', `${p(id)}/preliminary/${row}/second-opinion`),
+	aiAssistPreliminary: (id: string) => request<SecondOpinion[]>('POST', `${p(id)}/preliminary/ai-assist`),
+	chat: (id: string, question: string, version?: string) =>
+		request<ChatAnswer>('POST', `${p(id)}/chat`, { json: { question, version } }),
+
+	downloadUrl: {
+		preliminary: (id: string) => `${p(id)}/files/preliminary`,
+		control: (id: string) => `${p(id)}/files/control`,
+		model: (id: string, version?: string) => `${p(id)}/files/model${qs({ version })}`,
+		cad: (id: string) => `${p(id)}/files/cad`,
+		teamData: () => `${v1}/team-data/file`,
+		expedienteXlsx: (id: string, opts?: { version?: string; region?: string; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+			`${p(id)}/expediente.xlsx${qs(opts)}`,
+		expedientePdf: (id: string, opts?: { version?: string; region?: string; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+			`${p(id)}/expediente.pdf${qs(opts)}`,
+		expedienteTyp: (id: string, opts?: { version?: string; region?: string; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+			`${p(id)}/expediente.typ${qs(opts)}`,
+		phasesTemplate: (id: string) => `${p(id)}/phases/template`
+	},
+
+	preliminaryAudit: (id: string) => request<Alert[]>('GET', `${p(id)}/preliminary/audit`),
+	phases: (id: string, opts?: { version?: string; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+		request<PhasesReport>('GET', `${p(id)}/phases`, { query: opts }),
+	savePhases: (id: string, schedule: PhaseScheduleItem[], opts?: { version?: string; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+		request<PhasesReport>('PUT', `${p(id)}/phases`, { json: { schedule }, query: opts }),
+	uploadPhases: (id: string, file: File, opts?: { version?: string }) =>
+		request<PhasesReport>('POST', `${p(id)}/phases/upload`, { form: upload(file), query: opts }),
+
+	market: () => request<MarketSnapshot>('GET', `${v1}/market`),
+	risk: (id: string, opts?: { version?: string; region?: string; iterations?: number; gg_pct?: number; utility_pct?: number; igv_pct?: number }) =>
+		request<RiskReport>('GET', `${p(id)}/risk`, { query: opts }),
+	normaStatus: () => request<{ available: boolean; total_chunks: number; total_pages: number; source: string }>('GET', `${v1}/norma/status`),
+	normaSearch: (q: string, top_k = 5) => request<NormChunk[]>('GET', `${v1}/norma/search`, { query: { q, top_k } }),
 
 	budget: (id: string, version?: string) => request<ModelBudget>('GET', `${p(id)}/budget`, { query: { version } }),
 	audit: (id: string, version?: string) => request<AuditResponse>('GET', `${p(id)}/audit`, { query: { version } }),

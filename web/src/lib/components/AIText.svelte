@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** Texto ejecutivo: deja claro si lo redactó la IA (cifras verificadas) o una plantilla. */
 	import type { AIText } from '../api/types';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		title: string;
@@ -13,17 +14,20 @@
 
 <section class="card card-pad ai-box" aria-busy={loading}>
 	<div class="row head">
+		<span class="ai-dot"><Icon name="sparkles" size={14} /></span>
 		<h3>{title}</h3>
 		{#if report}
 			{#if report.source === 'ai'}
-				<span class="chip ai" title={report.note ?? ''}>✦ Redactado por IA · cifras verificadas</span>
+				<span class="chip ai" title={report.note ?? ''}>Redactado por IA · cifras verificadas</span>
 			{:else}
 				<span class="chip" title={report.note ?? ''}>Plantilla determinista</span>
 			{/if}
 		{/if}
 		<span class="spacer"></span>
 		{#if onrefresh}
-			<button class="btn small ghost" onclick={onrefresh} disabled={loading}>Actualizar</button>
+			<button class="btn small ghost" onclick={onrefresh} disabled={loading}>
+				<Icon name="refresh" size={13} /> Actualizar
+			</button>
 		{/if}
 	</div>
 	{#if loading && !report}
@@ -41,22 +45,26 @@
 	.ai-box {
 		border-left: 3px solid var(--ai);
 	}
+	.ai-dot {
+		color: var(--ai);
+		display: inline-flex;
+	}
 	.head {
 		margin-bottom: 8px;
 	}
 	.text {
 		margin: 0;
-		font-size: 0.98rem;
-		line-height: 1.6;
+		font-size: 0.94rem;
+		line-height: 1.62;
 	}
 	.note {
 		margin: 8px 0 0;
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 	}
 	.skeleton {
 		height: 12px;
 		border-radius: 6px;
-		background: linear-gradient(90deg, #eef2f6, #f8fafc, #eef2f6);
+		background: linear-gradient(90deg, #e2e8f0, #f8fafc, #e2e8f0);
 		background-size: 200% 100%;
 		animation: pulse 1.2s infinite linear;
 		margin: 8px 0;
