@@ -4,6 +4,7 @@
 	import AIText from '$lib/components/AIText.svelte';
 	import AlertItem from '$lib/components/AlertItem.svelte';
 	import Empty from '$lib/components/Empty.svelte';
+	import ExecutiveDashboard from '$lib/components/ExecutiveDashboard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Kpi from '$lib/components/Kpi.svelte';
 	import { pct, signedSoles, soles, trend } from '$lib/format';
@@ -76,6 +77,8 @@
 			</a>
 		{/if}
 	</Empty>
+{:else if store.role === 'gerencia'}
+	<ExecutiveDashboard {report} {reportLoading} {exam} {noBim} onrefreshReport={loadReport} />
 {:else}
 	<div class="kpis">
 		<Kpi

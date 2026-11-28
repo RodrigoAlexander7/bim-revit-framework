@@ -94,7 +94,7 @@ En obra, las adendas y sobrecostos nacen de cuatro brechas: planos 2D desfasados
 - **Selector de Rol en 1 clic (`Todos` · `Técnico` · `Costos` · `Gerencia`):** sin fricción de login para la demo; adapta navegación y foco visual según el perfil:
   - **Técnico (Arquitectos / Ingenieros):** Resumen 3D/2D, Auditoría, Cambios `v1 → v2`, Fases y Centro de Datos.
   - **Costos (Administrativo Presupuestal):** Presupuesto y Expediente, Auditoría 5/5, Fases/Compras, Contraste S10, Escenarios y Datos.
-  - **Gerencia (Alta Dirección):** Resumen ejecutivo, Presupuesto (Pie + Expediente PDF/Excel), Fases/Curva S, Cambios y Riesgos Monte Carlo/BCRP.
+  - **Gerencia (Alta Dirección):** **Cabina Visual Ejecutiva dedicada** (semáforo de aprobación, inversión en S/ y USD con BCRP en vivo, **Donut interactivo** por fase/Pie, **Pareto 80/20** de partidas críticas, **Curva S de caja semanal**, **termómetro probabilístico Monte Carlo `P50/P80/P95`**, resumen IA verificado y descarga en 1 clic del Expediente PDF/Excel).
 - **Centro de datos guiado y colaborativo (cero "cajas negras"):** flujo en 4 pasos (*1. Modelo 3D → 2. Plano DXF → 3. Excel preliminar → 4. Control S10*) más Catálogo global (Libro único en `.xlsx` con validador), estado persistente (`0/4` a `4/4`), visor modal **Ver** y botón **Descargar** para cada insumo.
 
 ---
