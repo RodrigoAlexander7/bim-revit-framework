@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Compila e instala el plugin de KipuBIM en Revit 2025 o 2026 (solo para el usuario actual).
 
@@ -6,7 +6,7 @@
   powershell -ExecutionPolicy Bypass -File plugins\scripts\install-revit.ps1 -Revit 2025
 #>
 param(
-    [ValidateSet("2025", "2026")]
+    [ValidateSet("2025", "2026", "2027")]
     [string]$Revit = "2025"
 )
 $ErrorActionPreference = "Stop"
@@ -32,5 +32,5 @@ Copy-Item "$bin\KipuBim.addin" $addins -Force
 
 Write-Host ""
 Write-Host "Listo. Plugin instalado en $target" -ForegroundColor Green
-Write-Host "Abre Revit $Revit: aparecerá la pestaña «KipuBIM» en la cinta."
+Write-Host "Abre Revit ${Revit}: aparecerá la pestaña «KipuBIM» en la cinta."
 Write-Host "La primera vez Revit pregunta si confía en el complemento: elige «Cargar siempre»."
