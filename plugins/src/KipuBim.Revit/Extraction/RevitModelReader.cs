@@ -27,14 +27,25 @@ internal static class RevitModelReader
         BuiltInCategory.OST_StructuralFoundation,
         BuiltInCategory.OST_Doors,
         BuiltInCategory.OST_Windows,
+        BuiltInCategory.OST_Stairs,
+        BuiltInCategory.OST_Roofs,
+        BuiltInCategory.OST_PlumbingFixtures,
         BuiltInCategory.OST_GenericModel,
     ];
 
     public static ReadResult Read(Document doc)
     {
         var hosted = HostedByHost(doc);
-        var rebarHosts = new FilteredElementCollector(doc).OfClass(typeof(Rebar))
-            .Cast<Rebar>().Select(r => r.GetHostId()).ToHashSet();
+        var rebarWeightKg = new Dictionary<ElementId, double>();
+        foreach (var r in new FilteredElementCollector(doc).OfClass(typeof(Rebar)).Cast<Rebar>())
+        {
+            var hostId = r.GetHostId();
+            if (hostId == ElementId.InvalidElementId) continue;
+            double volFt3 = 0;
+            try { volFt3 = r.Volume; } catch { /* barra sin volumen calculado */ }
+            var kg = volFt3 * GeometryBuilder.Ft3ToM3 * 7850.0;
+            rebarWeightKg[hostId] = rebarWeightKg.GetValueOrDefault(hostId) + kg;
+        }
         var options = new Options { ComputeReferences = false, DetailLevel = ViewDetailLevel.Fine };
 
         var elements = new List<KElement>();
@@ -58,6 +69,14 @@ internal static class RevitModelReader
             }
             var type = doc.GetElement(e.GetTypeId()) as ElementType;
             var sample = Sample(e, category, bbox, options);
+            var hasRebar = rebarWeightKg.TryGetValue(e.Id, out var rKg);
+            var parameters = new Dictionary<string, object>
+            {
+                ["rebar_modeled"] = hasRebar,
+                ["revit_category"] = e.Category.Name,
+            };
+            if (hasRebar && rKg > 0)
+                parameters["rebar_weight_kg"] = Math.Round(rKg, 2);
             elements.Add(new KElement
             {
                 ElementId = e.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -69,11 +88,7 @@ internal static class RevitModelReader
                 Material = MaterialName(doc, e, type),
                 Geometry = GeometryBuilder.Build(category, sample),
                 HostedElements = hosted.TryGetValue(e.Id, out var kids) ? kids : [],
-                Parameters = new()
-                {
-                    ["rebar_modeled"] = rebarHosts.Contains(e.Id),
-                    ["revit_category"] = e.Category.Name,
-                },
+                Parameters = parameters,
             });
             byCategory[category] = byCategory.GetValueOrDefault(category) + 1;
         }
@@ -107,6 +122,10 @@ internal static class RevitModelReader
             case Floor:
                 area = P(BuiltInParameter.HOST_AREA_COMPUTED);
                 thickness = P(BuiltInParameter.FLOOR_ATTR_THICKNESS_PARAM);
+                break;
+            case RoofBase:
+                area = P(BuiltInParameter.HOST_AREA_COMPUTED);
+                thickness = P(BuiltInParameter.ROOF_ATTR_THICKNESS_PARAM);
                 break;
             default:
                 if (category == "Structural Framing")

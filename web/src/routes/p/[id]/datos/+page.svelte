@@ -11,6 +11,7 @@
 
 	const store = useProject();
 	let busy = $state<string | null>(null);
+	let mergeJson = $state(false);
 
 	// Vista previa en modal
 	let preview = $state<PreviewPayload | null>(null);
@@ -103,8 +104,18 @@
 					toast(`El JSON venía del proyecto «${payload.project_id}»: se importó en «${store.id}».`, 'info');
 					payload.project_id = store.id;
 				}
-				const r = await api.sync(payload);
-				toast(r.stored_as === 'cad_2d' ? 'Plano 2D cargado.' : `Versión ${payload.version} sincronizada.`, 'ok');
+				if (mergeJson && store.version) {
+					payload.version = store.version;
+				}
+				const r = await api.sync(payload, mergeJson);
+				toast(
+					r.stored_as === 'cad_2d'
+						? 'Plano 2D cargado.'
+						: mergeJson
+							? `Disciplina federada en ${payload.version} (${r.elements ?? ''} elementos en total).`
+							: `Versión ${payload.version} sincronizada.`,
+					'ok'
+				);
 				await store.load();
 			} catch (e) {
 				toast(errorText(e), 'error');
@@ -291,8 +302,15 @@
 				</div>
 			{/if}
 
+			{#if store.hasModel}
+				<label class="row tight small" style="margin: 4px 0 8px; cursor: pointer;">
+					<input type="checkbox" bind:checked={mergeJson} />
+					<span>Agregar disciplina a <b>{store.version}</b> (federar sin reemplazar)</span>
+				</label>
+			{/if}
+
 			<FilePick
-				label={store.hasModel ? 'Subir otra versión (v2.json…)' : 'Subir modelo JSON (v1.json)'}
+				label={mergeJson && store.hasModel ? `Agregar disciplina JSON a ${store.version}` : store.hasModel ? 'Subir otra versión (v2.json…)' : 'Subir modelo JSON (v1.json)'}
 				accept=".json"
 				compact={store.hasModel}
 				busy={busy === 'json'}

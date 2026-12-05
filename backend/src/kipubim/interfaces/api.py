@@ -16,7 +16,10 @@ from __future__ import annotations
 import asyncio
 import csv
 import io
+import math
+import xml.etree.ElementTree as ET
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import (
@@ -128,9 +131,99 @@ class ScheduleBody(BaseModel):
     schedule: list[PhaseScheduleItem]
 
 
-def _parse_schedule_upload(data: bytes, filename: str | None) -> list[PhaseScheduleItem]:
+def _parse_iso_dt(text: str | None) -> datetime | None:
+    if not text:
+        return None
+    clean = text.strip()
+    if len(clean) >= 10:
+        try:
+            return datetime.fromisoformat(clean[:19])
+        except ValueError:
+            return None
+    return None
+
+
+def _parse_msproject_xml(data: bytes, version: str | None = None) -> list[PhaseScheduleItem]:
+    """Importa un cronograma MS Project XML (p. ej. KipuBIM_5D_Cronograma_Completo.xml)
+    y lo proyecta en las 4 fases de compra (F1–F4), respetando V01/V02 si existen."""
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise HTTPException(422, f"XML de cronograma inválido: {exc}") from exc
+
+    def _tag(el: ET.Element, name: str) -> str:
+        for child in el:
+            if child.tag.rsplit("}", 1)[-1] == name:
+                return (child.text or "").strip()
+        return ""
+
+    tasks_el = None
+    for child in root:
+        if child.tag.rsplit("}", 1)[-1] == "Tasks":
+            tasks_el = child
+            break
+    if tasks_el is None:
+        raise HTTPException(422, "el XML no contiene un nodo <Tasks> de MS Project")
+
+    raw_tasks = []
+    for t in tasks_el:
+        if t.tag.rsplit("}", 1)[-1] != "Task":
+            continue
+        name = _tag(t, "Name")
+        wbs = _tag(t, "WBS")
+        start = _parse_iso_dt(_tag(t, "Start"))
+        finish = _parse_iso_dt(_tag(t, "Finish"))
+        if name and start and finish:
+            raw_tasks.append({"name": name, "wbs": wbs, "start": start, "finish": finish})
+    if not raw_tasks:
+        raise HTTPException(422, "el XML no contiene tareas con fechas de inicio y fin válidas")
+
+    # Si el XML trae ramas V01 (WBS 1.*) y V02 (WBS 2.*), elegimos según la versión activa
+    has_v1 = any(t["wbs"].startswith("1.") for t in raw_tasks)
+    has_v2 = any(t["wbs"].startswith("2.") for t in raw_tasks)
+    if has_v1 and has_v2:
+        want_v2 = bool(version and any(tok in version.lower() for tok in ("2", "v2", "v02")))
+        prefix = "2." if want_v2 else "1."
+        filtered = [t for t in raw_tasks if t["wbs"].startswith(prefix)]
+        if filtered:
+            raw_tasks = filtered
+
+    proj_start = _parse_iso_dt(_tag(root, "StartDate")) or min(t["start"] for t in raw_tasks)
+    spans: dict[str, list[tuple[datetime, datetime]]] = {"F1": [], "F2": [], "F3": [], "F4": []}
+    for t in raw_tasks:
+        low = t["name"].lower()
+        if any(k in low for k in ("casco", "estructur", "concreto", "ciment", "zapat", "column", "viga", "losa", "acero")):
+            spans["F1"].append((t["start"], t["finish"]))
+        if any(k in low for k in ("albañil", "albanil", "muro", "tarrajeo", "vano", "tabiqu")):
+            spans["F2"].append((t["start"], t["finish"]))
+        if any(k in low for k in ("instalac", "sanitar", "eléctric", "electric", "empotr", "agua", "desag")):
+            spans["F3"].append((t["start"], t["finish"]))
+        if any(k in low for k in ("acabad", "pintur", "piso", "cerámic", "ceramic", "puerta", "ventana", "equipamiento")):
+            spans["F4"].append((t["start"], t["finish"]))
+
+    defaults = default_schedule()
+    out: list[PhaseScheduleItem] = []
+    for base in defaults:
+        pts = spans.get(base.phase_id) or []
+        if pts:
+            min_s = min(p[0] for p in pts)
+            max_f = max(p[1] for p in pts)
+            start_w = max(1, (min_s - proj_start).days // 7 + 1)
+            dur_w = max(1, math.ceil(max(1, (max_f - min_s).days) / 7))
+            out.append(PhaseScheduleItem(
+                phase_id=base.phase_id, name=base.name, start_week=start_w, duration_weeks=dur_w, color=base.color
+            ))
+        else:
+            out.append(base)
+    return out
+
+
+def _parse_schedule_upload(data: bytes, filename: str | None, version: str | None = None) -> list[PhaseScheduleItem]:
+    fname = (filename or "").lower()
+    if fname.endswith(".xml") or data.lstrip().startswith((b"<?xml", b"<Project")):
+        return _parse_msproject_xml(data, version=version)
     rows: list[list] = []
-    if (filename or "").lower().endswith(".csv"):
+    if fname.endswith(".csv"):
         text = data.decode("utf-8-sig", errors="replace")
         rows = list(csv.reader(io.StringIO(text)))
     else:
@@ -312,12 +405,13 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
     # -- entradas ------------------------------------------------------------ #
 
     @app.post(f"{api}/sync")
-    async def sync(payload: SyncPayload) -> dict:
-        budget = service.sync(payload)
+    async def sync(payload: SyncPayload, merge: bool = False) -> dict:
+        budget = service.sync(payload, merge=merge)
         if budget is None:
             await hub.broadcast(payload.project_id, {"action": "project_updated"}, only={"web"})
             return {"project_id": payload.project_id, "stored_as": "cad_2d",
                     "elements": len(payload.elements)}
+        stored = service.payload(payload.project_id, payload.version)
         audit = service.audit(payload.project_id, payload.version)
         await hub.broadcast(payload.project_id, {"action": "project_updated",
                                                  "version": payload.version}, only={"web"})
@@ -325,6 +419,8 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
             "project_id": payload.project_id,
             "version": payload.version,
             "stored_as": "bim_3d",
+            "merged": merge,
+            "elements": len(stored.elements),
             "total_cost_pen": budget.total_cost_pen,
             "lines": len(budget.lines),
             "unassigned": len(budget.unassigned),
@@ -593,7 +689,7 @@ def create_app(service: KipuService, narrator: Narrator, settings: Settings,
         file: UploadFile = File(...),
         version: str | None = None,
     ):
-        items = _parse_schedule_upload(await _read(file), file.filename)
+        items = _parse_schedule_upload(await _read(file), file.filename, version=version)
         report = service.save_schedule(project_id, items, version)
         await hub.broadcast(project_id, {"action": "project_updated"}, only={"web"})
         return report

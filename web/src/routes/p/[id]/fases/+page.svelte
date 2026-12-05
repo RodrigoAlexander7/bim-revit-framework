@@ -219,9 +219,9 @@
 						<Icon name="download" size={13} /> Plantilla
 					</a>
 					<button class="btn small" onclick={() => fileInput?.click()} disabled={uploading}>
-						<Icon name="upload" size={13} /> {uploading ? 'Subiendo…' : 'Subir Excel/CSV'}
+						<Icon name="upload" size={13} /> {uploading ? 'Subiendo…' : 'Subir Excel / CSV / XML'}
 					</button>
-					<input bind:this={fileInput} type="file" accept=".xlsx,.csv" hidden onchange={onUpload} />
+					<input bind:this={fileInput} type="file" accept=".xlsx,.csv,.xml" hidden onchange={onUpload} />
 					<button class="btn small primary" onclick={save} disabled={!dirty || saving}>
 						<Icon name="check" size={13} /> {saving ? 'Guardando…' : 'Aplicar cambios'}
 					</button>

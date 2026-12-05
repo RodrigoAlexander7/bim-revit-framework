@@ -66,8 +66,8 @@ public sealed class KipuApiClient : IDisposable
     public Task<ProjectSummary> CreateProjectAsync(ProjectCreate body, CancellationToken ct = default) =>
         SendJsonAsync<ProjectSummary>(HttpMethod.Post, "api/v1/projects", body, ct);
 
-    public Task<SyncResult> SyncAsync(SyncPayload payload, CancellationToken ct = default) =>
-        SendJsonAsync<SyncResult>(HttpMethod.Post, "api/v1/sync", payload, ct);
+    public Task<SyncResult> SyncAsync(SyncPayload payload, bool merge = false, CancellationToken ct = default) =>
+        SendJsonAsync<SyncResult>(HttpMethod.Post, merge ? "api/v1/sync?merge=true" : "api/v1/sync", payload, ct);
 
     public Task<DxfReport> CheckCadAsync(string projectId, string dxfPath, string level, double heightM,
         CancellationToken ct = default) =>
