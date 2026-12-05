@@ -25,6 +25,9 @@ internal sealed class SyncViewModel : ObservableObject
     private string _resultDelta = "";
     private string _resultAlerts = "";
     private bool _openWeb;
+    private bool _mergeWithExisting;
+    private string _latestExistingVersion = "";
+    private string _suggestedNextVersion = "v1";
 
     public SyncViewModel(KipuApiClient api, string projectId, string fileName, ReadResult read, bool openWeb)
     {
@@ -96,6 +99,28 @@ internal sealed class SyncViewModel : ObservableObject
         set => Set(ref _openWeb, value);
     }
 
+    public bool CanMerge => !string.IsNullOrEmpty(_latestExistingVersion);
+
+    public bool MergeWithExisting
+    {
+        get => _mergeWithExisting;
+        set
+        {
+            if (Set(ref _mergeWithExisting, value))
+            {
+                if (value && CanMerge)
+                {
+                    Version = _latestExistingVersion;
+                    Status = $"Modo federado: se agregará esta disciplina a {_latestExistingVersion} sin borrar lo existente.";
+                }
+                else
+                {
+                    Version = _suggestedNextVersion;
+                }
+            }
+        }
+    }
+
     public string ResultTotal
     {
         get => _resultTotal;
@@ -129,10 +154,13 @@ internal sealed class SyncViewModel : ObservableObject
             else
             {
                 ProjectName = string.IsNullOrWhiteSpace(p.Name) ? p.ProjectId : p.Name;
-                Version = ProjectRules.NextVersion(p.Versions);
+                _latestExistingVersion = p.Versions.Count > 0 ? p.Versions[^1] : "";
+                _suggestedNextVersion = ProjectRules.NextVersion(p.Versions);
+                OnPropertyChanged(nameof(CanMerge));
+                Version = _suggestedNextVersion;
                 Status = p.Versions.Count == 0
                     ? "Primera sincronización de este proyecto."
-                    : $"Versiones en el servidor: {string.Join(", ", p.Versions)}. Se enviará como {Version}.";
+                    : $"Versiones en el servidor: {string.Join(", ", p.Versions)}. Se enviará como {Version} (o marca «Agregar disciplina» para federar en {_latestExistingVersion}).";
             }
         }
         catch (KipuApiException e)
@@ -159,14 +187,14 @@ internal sealed class SyncViewModel : ObservableObject
                 Timestamp = DateTimeOffset.Now.ToString("o", CultureInfo.InvariantCulture),
                 Elements = _read.Elements,
             };
-            var r = await _api.SyncAsync(payload);
+            var r = await _api.SyncAsync(payload, merge: MergeWithExisting);
             ResultTotal = Formatting.Soles(r.TotalCostPen);
             ResultDelta = r.DeltaVsPreviousPen is null
-                ? "Primera versión"
+                ? (MergeWithExisting ? $"Disciplina federada en {Version}" : "Primera versión")
                 : $"{Formatting.SignedSoles(r.DeltaVsPreviousPen)} ({Formatting.Pct(r.DeltaPct)}) vs. la versión anterior";
             ResultAlerts = $"{r.Alerts} alerta(s) de auditoría · {r.Lines} líneas trazables"
                            + (r.Unassigned > 0 ? $" · {r.Unassigned} elemento(s) sin partida" : "");
-            Status = $"Versión {Version} sincronizada.";
+            Status = MergeWithExisting ? $"Disciplina combinada en {Version}." : $"Versión {Version} sincronizada.";
             Done = true;
             if (OpenWebAfterSync) Messages.OpenUrl(_api.WebUrl(ProjectId));
         }

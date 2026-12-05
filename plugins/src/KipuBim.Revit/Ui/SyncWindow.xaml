@@ -69,7 +69,9 @@
 
         <ProgressBar IsIndeterminate="True" Height="4" Margin="0,11,0,0" Visibility="{Binding Busy, Converter={StaticResource Visible}}" />
         <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,7,0,0" />
-        <CheckBox Content="_Abrir la Web App al terminar" IsChecked="{Binding OpenWebAfterSync}" Margin="0,11,0,0"
+        <CheckBox Content="A_gregar disciplina a versión existente (federar dos .rvt)" IsChecked="{Binding MergeWithExisting}" Margin="0,11,0,0"
+                  IsEnabled="{Binding CanMerge}" Visibility="{Binding Editing, Converter={StaticResource Visible}}" />
+        <CheckBox Content="_Abrir la Web App al terminar" IsChecked="{Binding OpenWebAfterSync}" Margin="0,5,0,0"
                   Visibility="{Binding Editing, Converter={StaticResource Visible}}" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,11,0,0">

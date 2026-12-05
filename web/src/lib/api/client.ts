@@ -109,7 +109,8 @@ export const api = {
 		request<ProjectSummary>('POST', `${v1}/projects`, { json: body }),
 	deleteProject: (id: string) => request<void>('DELETE', p(id)),
 
-	sync: (payload: SyncPayload) => request<Record<string, unknown>>('POST', `${v1}/sync`, { json: payload }),
+	sync: (payload: SyncPayload, merge = false) =>
+		request<Record<string, unknown>>('POST', `${v1}/sync`, { json: payload, query: merge ? { merge: true } : undefined }),
 	model: (id: string, version?: string) => request<SyncPayload>('GET', `${p(id)}/model`, { query: { version } }),
 	cad: (id: string) => request<SyncPayload>('GET', `${p(id)}/cad`),
 	checkCad: (id: string, file: File, level: string, height_m: number) =>

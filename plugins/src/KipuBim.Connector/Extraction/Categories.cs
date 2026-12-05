@@ -16,6 +16,9 @@ public static class Categories
         ["OST_StructuralFoundation"] = "Structural Foundations",
         ["OST_Doors"] = "Doors",
         ["OST_Windows"] = "Windows",
+        ["OST_Stairs"] = "Stairs",
+        ["OST_Roofs"] = "Roofs",
+        ["OST_PlumbingFixtures"] = "Plumbing Fixtures",
         ["OST_GenericModel"] = "Generic Models",
     };
 
@@ -28,6 +31,9 @@ public static class Categories
         ["Structural Foundations"] = "Cimentación",
         ["Doors"] = "Puertas",
         ["Windows"] = "Ventanas",
+        ["Stairs"] = "Escaleras",
+        ["Roofs"] = "Cubiertas",
+        ["Plumbing Fixtures"] = "Aparatos sanitarios",
         ["Generic Models"] = "Modelos genéricos",
     };
 

@@ -88,4 +88,43 @@ def test_desafio3_end_to_end_audit_phases_risk_rag_and_expediente():
     assert r_typ.status_code == 200
     assert "KipuBIM" in r_typ.text
 
+    # 8. Modo federado (merge=True) y carga de cronograma MS Project XML
+    v1_payload = json.loads((D3 / "v1_desafio3.json").read_text(encoding="utf-8"))
+    base_count = len(v1_payload["elements"])
+    extra_payload = {
+        "project_id": pid,
+        "version": v1_payload["version"],
+        "source": "revit_estructuras",
+        "elements": [
+            {
+                "element_id": v1_payload["elements"][0]["element_id"],
+                "global_id": "est-fed-col-001",
+                "source_type": "bim_3d",
+                "category": "Structural Columns",
+                "family_name": "Columna Concreto Armado",
+                "type_name": "C-01 30x30",
+                "level": "Nivel 1",
+                "material": "Concreto f'c=210 kg/cm2",
+                "geometry": {"volume_m3": 0.27, "lateral_area_m2": 3.6, "height_m": 3.0},
+                "hosted_elements": [],
+                "parameters": {"rebar_modeled": True, "rebar_weight_kg": 42.5},
+            }
+        ],
+    }
+    r_merge = client.post("/api/v1/sync?merge=true", json=extra_payload)
+    assert r_merge.status_code == 200, r_merge.text
+    assert r_merge.json()["merged"] is True
+    assert r_merge.json()["elements"] == base_count + 1
+
+    xml_path = ROOT / "demo" / "KipuBIM_5D_Cronograma_Completo.xml"
+    if xml_path.exists():
+        r_xml = client.post(
+            f"/api/v1/projects/{pid}/phases/upload",
+            files={"file": (xml_path.name, xml_path.read_bytes(), "application/xml")},
+        )
+        assert r_xml.status_code == 200, r_xml.text
+        xml_phases = r_xml.json()
+        assert xml_phases["total_weeks"] >= 16
+        assert len(xml_phases["phases"]) == 4
+
     assert client.delete(f"/api/v1/projects/{pid}").status_code == 204

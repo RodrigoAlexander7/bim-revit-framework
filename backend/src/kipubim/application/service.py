@@ -234,12 +234,46 @@ class KipuService:
 
     # -- entradas ------------------------------------------------------------ #
 
-    def sync(self, payload: SyncPayload) -> ModelBudget | None:
-        """Guarda la versión. Un payload solo con elementos CAD se guarda como plano 2D."""
+    def sync(self, payload: SyncPayload, merge: bool = False) -> ModelBudget | None:
+        """Guarda la versión. Un payload solo con elementos CAD se guarda como plano 2D.
+
+        Si ``merge=True`` y la versión ya existe, federa (combina) ambas disciplinas en la
+        misma versión: re-sincronizar elementos con el mismo ``global_id`` los actualiza, y si
+        dos archivos Revit distintos comparten ``element_id`` se evita la colisión sufijando el id.
+        """
         state = self.project(payload.project_id, create=True)
         if payload.elements and all(e.source_type == "cad_2d" for e in payload.elements):
             self.add_cad(payload)
             return None
+        if merge and payload.version in state.versions:
+            existing = state.versions[payload.version]
+            incoming_gids = {e.global_id for e in payload.elements if e.global_id}
+            # Si re-sincronizan el mismo .rvt (mismos global_id), reemplaza esos elementos
+            kept = [
+                e for e in existing.elements
+                if not (e.global_id and e.global_id in incoming_gids)
+            ]
+            used_ids = {e.element_id for e in kept}
+            merged_incoming = []
+            for e in payload.elements:
+                eid = e.element_id
+                if eid in used_ids:
+                    n = 2
+                    while f"{eid}-{n}" in used_ids:
+                        n += 1
+                    eid = f"{eid}-{n}"
+                    merged_incoming.append(e.model_copy(update={"element_id": eid}))
+                else:
+                    merged_incoming.append(e)
+                used_ids.add(eid)
+            src = existing.source if existing.source == payload.source else f"{existing.source}+{payload.source}"
+            payload = SyncPayload(
+                project_id=payload.project_id,
+                version=payload.version,
+                source=src,
+                timestamp=payload.timestamp or _now(),
+                elements=kept + merged_incoming,
+            )
         budget = self.engine.build_budget(payload)
         if payload.version not in state.versions:
             state.order.append(payload.version)
