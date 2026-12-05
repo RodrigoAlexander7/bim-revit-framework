@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
 	import AIChatDrawer from '$lib/components/AIChatDrawer.svelte';
@@ -150,6 +151,13 @@
 		if (page.params.id && page.params.id !== store.id) location.reload();
 	});
 
+	function selectRole(next: ViewRole) {
+		store.setRole(next);
+		if (next === 'gerencia' && current !== '') {
+			goto(base);
+		}
+	}
+
 	function copyId() {
 		navigator.clipboard?.writeText(store.id).then(() => toast('Identificador de proyecto copiado.', 'ok'));
 	}
@@ -185,7 +193,7 @@
 							class="rpill"
 							class:on={store.role === r.id}
 							title={r.hint}
-							onclick={() => store.setRole(r.id)}
+							onclick={() => selectRole(r.id)}
 						>
 							{r.label}
 						</button>
